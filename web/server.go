@@ -133,6 +133,7 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/packages/{id}", s.packageDetail)
 	mux.HandleFunc("POST /api/check", s.check)
+	mux.HandleFunc("POST /api/export", s.export)
 }
 
 func loopback(addr string) error {
