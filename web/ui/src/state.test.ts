@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applyEdit, canExport, cellIcon, cellTone, debounce, gridModel, issueTarget, pinsAfterConfirm } from "./state";
+import { applyEdit, canExport, cellIcon, cellTone, debounce, gridModel, issueTarget, nextIndex, pinsAfterConfirm } from "./state";
 import type { CheckResponse, RowResult } from "./api";
 
 describe("cellTone", () => {
@@ -106,5 +106,20 @@ describe("gridModel", () => {
   });
   it("copes with an empty table", () => {
     expect(gridModel([], null)).toEqual({ headerIndex: 0, headers: [], rows: [] });
+  });
+});
+
+describe("nextIndex", () => {
+  it("steps forward through the issues and wraps to the first", () => {
+    expect(nextIndex(-1, 3)).toBe(0);
+    expect(nextIndex(0, 3)).toBe(1);
+    expect(nextIndex(2, 3)).toBe(0);
+  });
+  it("has no next issue when there are none", () => {
+    expect(nextIndex(-1, 0)).toBe(-1);
+    expect(nextIndex(4, 0)).toBe(-1);
+  });
+  it("starts again from the first when the list shrank under the cursor", () => {
+    expect(nextIndex(7, 3)).toBe(0);
   });
 });

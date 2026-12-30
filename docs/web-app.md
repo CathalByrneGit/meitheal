@@ -23,16 +23,22 @@ Nothing is stored. The server keeps no state and writes nothing to disk except a
 
 ## The screen
 
+Before anything is open, the page is a drop zone: drop a file anywhere on it, or choose one.
+
+![The empty screen: drop a table here](screenshots/00-empty.png)
+
+Once a table is open:
+
 ![A clean return: 0 errors, 0 warnings](screenshots/01-real-clean.png)
 
 The top bar picks the **package** and the **period**, and switches between **Check** and **Package**. Check has four parts:
 
 | Part | What it shows |
 |---|---|
-| Toolbar | Open file, the file's name, the error and warning counts, and the two export buttons |
+| Toolbar | Open another file, the file's name, the error and warning counts, and the two export buttons. *Export CSV* is the solid button once the table is clean |
 | Heading strip | How the table's headings were mapped. Only headings that need attention are shown; *Show all* lists the rest |
-| Table | Every cell as read, coloured by state. Click a cell for its detail |
-| Issues | Errors first, then warnings. Clicking one selects its cell |
+| Table | Every cell as read, coloured by state, with counts right-aligned and a key to the marks underneath. Click a cell for its detail; hover a heading to read it in full |
+| Issues | Errors first, then warnings. Clicking one selects its cell; *Next issue* steps through them in order |
 
 ### Cell states
 
@@ -64,7 +70,7 @@ Export is disabled while any error remains, and the button's tooltip says how ma
 
 ### Scans
 
-If `ocrkit` is available the file picker also accepts `.png`, `.jpg`, `.jpeg`, `.pdf`, `.tif` and `.tiff`. The scan is read with the `pleias-document` model, one table at a time, and the first table with a recognisable header opens; if there are several, a *Table N* switcher appears. Without ocrkit the toolbar says "CSV only: ocrkit not found".
+If `ocrkit` is available the file picker also accepts `.png`, `.jpg`, `.jpeg`, `.pdf`, `.tif` and `.tiff`. The scan is read with the `pleias-document` model, one table at a time, and the first table with a recognisable header opens; if there are several, a *Table N* switcher appears. Without ocrkit the empty screen says that photos, scans and PDFs are unavailable and how to point at ocrkit.
 
 ![A blurred, skewed scan read through ocrkit](screenshots/05-scan-degraded.png)
 

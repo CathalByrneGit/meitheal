@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { TopBar, ThemeToggle, Chip, SelectDropdown, initTheme } from "@kenn-io/kit-ui";
+  import { TopBar, ThemeToggle, Chip, SelectDropdown, TextInput, initTheme } from "@kenn-io/kit-ui";
   import { getInfo, type Info } from "./api";
   import Review from "./Review.svelte";
   import PackageView from "./PackageView.svelte";
@@ -40,8 +40,8 @@
       {#if info}
         <span class="meta">
           <SelectDropdown value={packageId} options={info.packages.map((p) => ({ value: p.id, label: `${p.name} ${p.version}` }))} onchange={(v) => (packageId = v)} title="Package: the rules for this return" />
-          <input class="field" style="width: 7rem" placeholder="Period, e.g. 2025" aria-label="Period" bind:value={period} />
-          <Chip size="xs" tone="muted" uppercase={false}>v{info.version}</Chip>
+          <TextInput size="sm" bind:value={period} placeholder="Period (2025)" ariaLabel="Period of this return, for example 2025" />
+          {#if info.version !== "dev"}<Chip size="xs" tone="muted" uppercase={false}>v{info.version}</Chip>{/if}
         </span>
       {/if}
       <ThemeToggle size="sm" />
