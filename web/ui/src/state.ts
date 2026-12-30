@@ -85,3 +85,11 @@ export function gridModel(rows: string[][], result: CheckResponse | null): GridM
     rows: rows.slice(1).map((cells, i) => ({ index: i + 1, label: cells[0] ?? "", recognised: true, cells: cells.map((raw) => ({ raw })) })),
   };
 }
+
+/** The issue to show after the current one: wraps round, and starts again
+ * from the first when the list has shrunk under the cursor. -1 when empty. */
+export function nextIndex(current: number, length: number): number {
+  if (length <= 0) return -1;
+  const next = current + 1;
+  return next >= length ? 0 : next;
+}

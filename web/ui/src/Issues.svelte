@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Chip, EmptyState } from "@kenn-io/kit-ui";
+  import { Button, Chip, EmptyState } from "@kenn-io/kit-ui";
   import type { Issue, RowResult } from "./api";
-  import { issueTarget } from "./state";
+  import { issueTarget, nextIndex } from "./state";
 
   let { issues, rows, onselect }: {
     issues: Issue[];
@@ -9,11 +9,17 @@
     onselect: (row: number, col: number) => void;
   } = $props();
 
+  let cursor = $state(-1);
+  function next() {
+    cursor = nextIndex(cursor, sorted.length);
+    const t = cursor >= 0 ? issueTarget(sorted[cursor], rows) : undefined;
+    if (t) onselect(t.row, t.col);
+  }
   const sorted = $derived([...issues].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1)));
 </script>
 
 <section aria-label="Issues">
-  <h2>Issues</h2>
+  <div class="head"><h2>Issues{sorted.length ? ` (${sorted.length})` : ""}</h2>{#if sorted.length > 1}<Button label="Next issue" size="sm" onclick={next} />{/if}</div>
   {#if sorted.length === 0}
     <EmptyState title="Nothing to review" description="No errors or warnings." role="note" />
   {:else}
@@ -35,11 +41,11 @@
 </section>
 
 <style>
-  h2 { font-size: 0.8125rem; margin: 0 0 6px; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  h2 { font-size: 0.8125rem; margin: 0; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 62vh; overflow: auto; }
-  li { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--border-muted); border-radius: 6px; background: var(--bg-surface); }
+  li { display: grid; justify-items: start; gap: 2px; padding: 6px 8px; border: 1px solid var(--border-muted); border-radius: 6px; background: var(--bg-surface); }
   button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   button:focus-visible { outline: 2px solid var(--accent-blue); }
-  li :global(.kit-chip), li > :global(span:first-child) { justify-self: start; }
   .field { color: var(--text-muted); font-size: 0.75rem; }
 </style>

@@ -15,7 +15,16 @@ const fresh = async (base) => { await b.goto(base); await b.waitFor(`!!document.
 try {
   // 1. the real table
   await fresh(A);
-  ok((await b.eval(`document.body.innerText`)).includes("No table loaded"), "empty state before a file is opened");
+  ok((await b.eval(`document.body.innerText`)).includes("Drop a table here"), "empty state invites a drop");
+  await b.shot(`${SHOTS}/00-empty.png`);
+  // a real drop event carrying a file opens it
+  await b.eval(`(async()=>{const csv=await (await fetch('data:text/csv,'+encodeURIComponent('Planning Authority,Dwellings rec\\nCarlow County Council,159'))).text();
+    const dt=new DataTransfer(); dt.items.add(new File([csv],'dropped.csv',{type:'text/csv'}));
+    window.dispatchEvent(new DragEvent('dragover',{dataTransfer:dt,bubbles:true,cancelable:true}));
+    window.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));})()`);
+  await b.waitFor(`document.querySelectorAll('.review tbody tr').length===1`, "dropped file opened");
+  ok((await b.eval(`document.querySelector('.review .bar').innerText`)).includes("dropped.csv"), "dropping a file anywhere opens it");
+  await fresh(A);
   await open("real.csv");
   await b.waitFor(`document.querySelectorAll('.review tbody tr').length>0 && /0 errors/.test(document.querySelector('.review .bar').innerText)`, "real table checked");
   let t = await bar();
@@ -28,6 +37,10 @@ try {
   await b.waitFor(`window.__dl.length===1`, "export download");
   ok((await b.eval(`window.__dl[0]`)).endsWith(".csv"), "export CSV triggers a download named *.csv", await b.eval(`window.__dl[0]`));
   ok(await b.eval(`document.querySelectorAll('.review section[aria-label="Heading mapping"] li').length`) <= 2, "real table: the heading strip shows only what needs attention by default");
+  const align = await b.eval(`(()=>{const td=[...document.querySelectorAll('.review tbody tr:first-child td')].find(x=>x.className.includes('num')); return td? getComputedStyle(td).textAlign : 'none'})()`);
+  ok(align === "right", "numbers are right-aligned", align);
+  ok((await b.eval(`document.querySelector('.legend')?.innerText ?? ''`)).includes("repaired"), "a key explains the cell marks");
+  ok(await b.eval(`(()=>{const p=[...document.querySelectorAll('.review .bar button')]; const o=p.find(x=>x.innerText.includes('Open another')); const e=p.find(x=>x.innerText.includes('Export CSV')); return !!o && !!e && getComputedStyle(e).backgroundColor!==getComputedStyle(o).backgroundColor})()`), "after loading, Export CSV is the solid action and Open is secondary");
   await b.shot(`${SHOTS}/01-real-clean.png`);
   await clickText(".review .link", "Show all");
   ok(await b.eval(`document.querySelectorAll('.review section[aria-label="Heading mapping"] li').length`) === 23, "real table: Show all lists all 23 headings");
@@ -45,7 +58,7 @@ try {
   const dr = await b.eval(`(()=>{const r=document.querySelector('[role=dialog]').getBoundingClientRect(); return {l:r.left, r:r.right, w:r.width, vw:innerWidth}})()`);
   ok(dr.r <= dr.vw + 1 && dr.w >= 340, "drawer settles fully inside the window", JSON.stringify(dr));
   await b.shot(`${SHOTS}/02-repaired-cell-drawer.png`);
-  await b.eval(`(()=>{const i=document.querySelector('input.field[class*=svelte], dialog input.field, [role=dialog] input.field'); i.value='0'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await b.eval(`(()=>{const i=document.querySelector('[role=dialog] input'); i.value='0'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await clickText("button", "Apply");
   await b.waitFor(`/0 warnings/.test(document.querySelector('.review .bar').innerText)`, "warning cleared after fix");
   ok(true, "look-alike: editing the cell re-runs the check and clears the warning");
@@ -68,13 +81,24 @@ try {
   ex = await exportState();
   ok(ex.every((x) => x.disabled) && ex.every((x) => /Fix the 2 error/.test(x.title)), "two unreadable: export disabled and says why", JSON.stringify(ex));
   ok(await b.eval(`document.querySelectorAll('.review td.tone-danger').length`) === 2, "two unreadable: both cells marked");
+  await clickText("button", "Next issue");
+  await b.waitFor(`document.querySelector('[role=dialog]')`, "next issue opens its cell");
+  const first = await b.eval(`document.querySelector('[role=dialog]').innerText`);
+  await b.eval(`document.querySelector('[role=dialog] button[aria-label*="lose"], [role=dialog] header button')?.click()`);
+  await new Promise((r) => setTimeout(r, 400));
+  await clickText("button", "Next issue");
+  await b.waitFor(`document.querySelector('[role=dialog]') && document.querySelector('[role=dialog]').innerText !== ${JSON.stringify("")}`, "second issue");
+  const second = await b.eval(`document.querySelector('[role=dialog]').innerText`);
+  ok(first !== second, "Next issue moves to a different cell each time");
+  await b.eval(`document.querySelector('[role=dialog] header button')?.click()`);
+  await new Promise((r) => setTimeout(r, 300));
   await b.shot(`${SHOTS}/04-errors-block-export.png`);
 
   // 5. no header: raw table still shown
   await fresh(A);
   await open("no_header.csv");
   await b.waitFor(`document.querySelector('[role=alert]')`, "alert");
-  ok((await b.eval(`document.querySelector('[role=alert]').innerText`)).includes("no header row"), "no header: clear message");
+  ok((await b.eval(`document.querySelector('[role=alert]').innerText`)).includes("no header row"), "no header: clear message in a kit-ui notice");
   ok(await b.eval(`document.querySelectorAll('.review tbody tr').length`) === 1, "no header: the raw table is still shown");
 
   // 6. scans through the real ocrkit
@@ -91,8 +115,8 @@ try {
 
   // 7. no ocrkit
   await fresh(B);
-  t = await bar();
-  ok(/CSV only/.test(t), "no ocrkit: the screen says CSV only", t);
+  t = await b.eval(`document.body.innerText`);
+  ok(/ocrkit, which was not found/.test(t), "no ocrkit: the empty state says why scans are unavailable");
   ok(!(await b.eval(`document.querySelector('input[type=file]').accept`)).includes(".png"), "no ocrkit: file picker offers only CSV");
 
   // 8. themes and package tab
@@ -122,7 +146,7 @@ try {
   await b.waitFor(`document.querySelector('.review td.tone-warning')`, "table");
   await b.eval(`document.querySelector('.review td.tone-warning button').click()`);
   await b.waitFor(`document.body.innerText.includes('repaired: look-alike')`, "drawer");
-  await b.eval(`(()=>{const i=document.querySelector('[role=dialog] input.field'); i.value='7'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await b.eval(`(()=>{const i=document.querySelector('[role=dialog] input'); i.value='7'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await clickText("button", "Apply");
   await b.waitFor(`/\\d+ warnings?/.test(document.querySelector('.review .bar').innerText)`, "edit applied");
   await open("real.csv");
