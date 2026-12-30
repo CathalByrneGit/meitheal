@@ -2,7 +2,7 @@
 
 ← [Back to index](index.md)
 
-`meitheal serve` runs a local web page for checking a return before delivering it: open a table (or a scan of one), see every number as read, repaired or inferred, fix what is wrong, and export only when no errors remain. It is the review step that `meitheal returns` implies, for people who will not use a command line.
+`meitheal serve` runs a local web page for checking a return before delivering it: open a table (or a scan of one), see every number as read, repaired or inferred, edit it like a spreadsheet, and export only when no errors remain. It is the review step that `meitheal returns` implies, for people who will not use a command line.
 
 ---
 
@@ -37,7 +37,7 @@ The top bar picks the **package** and the **period**, and switches between **Che
 |---|---|
 | Toolbar | Open another file, the file's name, the error and warning counts, and the two export buttons. *Export CSV* is the solid button once the table is clean |
 | Heading strip | How the table's headings were mapped. Only headings that need attention are shown; *Show all* lists the rest |
-| Table | Every cell as read, coloured by state, with counts right-aligned and a key to the marks underneath. Click a cell for its detail; hover a heading to read it in full |
+| Table | Every cell as read, coloured by state, with counts right-aligned. Edit it in place (see below). Under it: *Add row*, what the selected cell is and why it was flagged, and a key to the marks. Hover a heading to read it in full |
 | Issues | Errors first, then warnings. Clicking one selects its cell; *Next issue* steps through them in order |
 
 ### Cell states
@@ -52,9 +52,28 @@ A state is always shown with a glyph as well as a colour.
 | inferred | ∑ | Unreadable, recovered from a total | yes, warning |
 | unreadable | ✕ | Text that is not a number and could not be recovered | yes, error |
 
-Clicking a cell opens a drawer with the raw text, the reading, the state and why. Typing a new value and pressing *Apply* edits the table and re-runs the whole check.
+### Editing the table
 
-![The detail drawer for a repaired cell](screenshots/02-repaired-cell-drawer.png)
+Select a cell and the line under the table says what it is and why it was flagged. Every edit re-runs the whole check straight away, so you see the effect on the totals as you type.
+
+![Editing a repaired cell in place](screenshots/02-editing-a-cell.png)
+
+| To | Do |
+|---|---|
+| Edit a cell | Click it and type (replaces the cell), or press Enter or F2 (keeps the text), or double-click |
+| Save and move | Enter saves and moves down; Tab saves and moves right; Shift+Tab moves left |
+| Cancel | Esc |
+| Move | Arrow keys |
+| Clear a cell | Delete or Backspace |
+| Fill several cells | Paste from a spreadsheet: the block is written from the selected cell, growing the table if needed |
+| Fix a heading | Double-click it (or Enter on it), type, Enter. The headings are re-mapped |
+| Delete a row | The ✕ at the end of the row. Use it for page footers and stray scan rows |
+| Add a row | *Add row* under the table |
+| Undo, redo | Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z), or the buttons. A paste is one step. Undo also takes back a confirmed heading |
+
+![An edit that breaks a total: the error appears at once, and Undo is available](screenshots/08-edited-table.png)
+
+*Download as edited* saves the table exactly as it stands, edits included, as `<file>-edited.csv` (UTF-8 with a byte-order mark, so Excel reads accents correctly). It works while errors remain, so you can keep half-fixed work and come back to it. *Export CSV* and *Export JSONL* still need a clean table.
 
 ### Headings
 
@@ -122,7 +141,9 @@ The server is reachable only from the same computer, and refuses requests that c
 - CSV and ocrkit-read images or PDFs only. No Excel files.
 - One table at a time; tables split across pages and multi-level headers are not supported.
 - Packages are loaded at start (`-pkg`), not edited in the browser.
-- A confirmed heading lasts for the session.
+- A confirmed heading, and every edit, last until you open another file. Nothing is saved on the server: use *Download as edited* to keep your work.
+- Columns cannot be added or removed; they come from the package. Fix a heading, or map it, instead.
+- Edits are undone one at a time up to 200 steps.
 - Reading a scan costs one extra ocrkit run (about a second) to find out that there are no more tables.
 
 ---

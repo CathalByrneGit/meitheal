@@ -73,16 +73,115 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
 export interface GridRow { index: number; label: string; recognised: boolean; entity?: string; total?: boolean; cells: CellResult[] }
 export interface GridModel { headerIndex: number; headers: string[]; rows: GridRow[] }
 
-// What the grid shows: the checked table, or the raw rows when the check failed
-// (for example no header row was found) so the person can still see and fix it.
-export function gridModel(rows: string[][], result: CheckResponse | null): GridModel {
-  if (result) {
-    return { headerIndex: result.header, headers: result.headings.map((h) => h.raw), rows: result.rows };
+// What the grid shows. The text always comes from `rows`, so an edit appears at
+// once; the checked state (status, key, notes) comes from the last check. While
+// rows have been added or removed since that check (`usable` false) its row
+// numbers no longer line up, so the raw rows are shown until the next check.
+// With no check at all (for example no header row was found) the raw table is
+// shown so the person can still see and fix it.
+export function gridModel(rows: string[][], result: CheckResponse | null, usable = true): GridModel {
+  const headerIndex = result?.header ?? 0;
+  const headers = rows[headerIndex] ?? result?.headings.map((h) => h.raw) ?? [];
+  if (result && usable) {
+    return {
+      headerIndex,
+      headers,
+      rows: result.rows.map((r) => ({
+        ...r,
+        cells: r.cells.map((c, ci) => ({ ...c, raw: rows[r.index]?.[ci] ?? c.raw })),
+      })),
+    };
   }
   return {
-    headerIndex: 0,
-    headers: rows[0] ?? [],
-    rows: rows.slice(1).map((cells, i) => ({ index: i + 1, label: cells[0] ?? "", recognised: true, cells: cells.map((raw) => ({ raw })) })),
+    headerIndex,
+    headers,
+    rows: rows.slice(headerIndex + 1).map((cells, i) => ({
+      index: headerIndex + 1 + i,
+      label: cells[0] ?? "",
+      recognised: true,
+      cells: cells.map((raw) => ({ raw })),
+    })),
+  };
+}
+
+const widest = (rows: string[][]) => rows.reduce((n, r) => Math.max(n, r.length), 0);
+
+/** A blank row, as wide as the widest row, after row `after`. */
+export function insertRow(rows: string[][], after: number): string[][] {
+  const out = rows.slice();
+  out.splice(after + 1, 0, Array<string>(widest(rows)).fill(""));
+  return out;
+}
+
+export function deleteRow(rows: string[][], index: number): string[][] {
+  if (index < 0 || index >= rows.length) return rows;
+  return rows.filter((_, i) => i !== index);
+}
+
+/** Reads text copied from a spreadsheet: tabs between cells, line breaks between
+ * rows, and "quoted" cells that may hold tabs, line breaks and doubled quotes. */
+export function parseClipboard(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  let started = false;
+  const endCell = () => { row.push(cell); cell = ""; started = false; };
+  const endRow = () => { endCell(); rows.push(row); row = []; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"' && !started) { quoted = true; started = true; }
+    else if (ch === "\t") endCell();
+    else if (ch === "\r") { if (text[i + 1] === "\n") i++; endRow(); }
+    else if (ch === "\n") endRow();
+    else { cell += ch; started = true; }
+  }
+  if (cell !== "" || row.length > 0 || started) endRow();
+  return rows;
+}
+
+/** Writes a block of cells with its top-left corner at (r, c), growing the table. */
+export function pasteBlock(rows: string[][], r: number, c: number, block: string[][]): string[][] {
+  let out = rows;
+  block.forEach((line, dr) => line.forEach((text, dc) => { out = applyEdit(out, r + dr, c + dc, text); }));
+  return out;
+}
+
+export interface Snapshot { rows: string[][]; pins: Record<string, string> }
+export interface History { past: Snapshot[]; present: Snapshot; future: Snapshot[] }
+const MAX_UNDO = 200;
+
+export const startHistory = (present: Snapshot): History => ({ past: [], present, future: [] });
+
+export function record(h: History, next: Snapshot): History {
+  if (next === h.present) return h;
+  return { past: [...h.past, h.present].slice(-MAX_UNDO), present: next, future: [] };
+}
+export function undo(h: History): History {
+  if (h.past.length === 0) return h;
+  return { past: h.past.slice(0, -1), present: h.past[h.past.length - 1], future: [h.present, ...h.future] };
+}
+export function redo(h: History): History {
+  if (h.future.length === 0) return h;
+  return { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) };
+}
+
+/** The table as a CSV file, written as it stands (ragged rows are not padded). */
+export function toCSV(rows: string[][]): string {
+  const q = (t: string) => (/[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);
+  return rows.map((r) => r.map(q).join(",") + "\n").join("");
+}
+
+/** Moves a selection by (dr, dc), stopping at the edges. */
+export function moveSelection(sel: { row: number; col: number }, dr: number, dc: number, rowCount: number, colCount: number): { row: number; col: number } | null {
+  if (rowCount <= 0 || colCount <= 0) return null;
+  return {
+    row: Math.min(rowCount - 1, Math.max(0, sel.row + dr)),
+    col: Math.min(colCount - 1, Math.max(0, sel.col + dc)),
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applyEdit, canExport, cellIcon, cellTone, debounce, gridModel, issueTarget, nextIndex, pinsAfterConfirm } from "./state";
+import { applyEdit, canExport, cellIcon, cellTone, debounce, gridModel, issueTarget, nextIndex, pinsAfterConfirm, insertRow, deleteRow, parseClipboard, pasteBlock, startHistory, record, undo, redo, toCSV, moveSelection } from "./state";
 import type { CheckResponse, RowResult } from "./api";
 
 describe("cellTone", () => {
@@ -121,5 +121,124 @@ describe("nextIndex", () => {
   });
   it("starts again from the first when the list shrank under the cursor", () => {
     expect(nextIndex(7, 3)).toBe(0);
+  });
+});
+
+describe("insertRow and deleteRow", () => {
+  const t = [["h1", "h2", "h3"], ["a", "1"], ["b", "2", "3"]];
+  it("inserts a blank row as wide as the widest row, after the given row", () => {
+    const out = insertRow(t, 1);
+    expect(out).toHaveLength(4);
+    expect(out[2]).toEqual(["", "", ""]);
+    expect(out[1]).toBe(t[1]);
+  });
+  it("leaves the original rows alone", () => {
+    insertRow(t, 0); deleteRow(t, 1);
+    expect(t).toHaveLength(3);
+  });
+  it("deletes one row and keeps the rest in order", () => {
+    expect(deleteRow(t, 1)).toEqual([["h1", "h2", "h3"], ["b", "2", "3"]]);
+  });
+  it("ignores a row that is not there", () => {
+    expect(deleteRow(t, 9)).toBe(t);
+  });
+});
+
+describe("parseClipboard", () => {
+  it("reads tab and newline separated text from a spreadsheet", () => {
+    expect(parseClipboard("a\tb\r\nc\td\r\n")).toEqual([["a", "b"], ["c", "d"]]);
+  });
+  it("reads a single value as a one-cell block", () => {
+    expect(parseClipboard("159")).toEqual([["159"]]);
+  });
+  it("keeps tabs and line breaks inside a quoted cell", () => {
+    expect(parseClipboard('"x\ty"\tz\n"say ""hi"""\tq')).toEqual([["x\ty", "z"], ['say "hi"', "q"]]);
+  });
+  it("gives nothing for empty text", () => {
+    expect(parseClipboard("")).toEqual([]);
+  });
+});
+
+describe("pasteBlock", () => {
+  it("writes the block from the chosen cell and grows the table to fit", () => {
+    const out = pasteBlock([["a", "b"], ["c", "d"]], 1, 1, [["1", "2"], ["3", "4"]]);
+    expect(out).toEqual([["a", "b"], ["c", "1", "2"], ["", "3", "4"]]);
+  });
+  it("does not change the original", () => {
+    const t = [["a"]];
+    pasteBlock(t, 0, 0, [["z"]]);
+    expect(t).toEqual([["a"]]);
+  });
+});
+
+describe("history", () => {
+  const a = { rows: [["a"]], pins: {} }, b = { rows: [["b"]], pins: {} }, c = { rows: [["c"]], pins: { "1": "x" } };
+  it("undoes and redoes through the changes, pins included", () => {
+    let h = startHistory(a);
+    h = record(h, b); h = record(h, c);
+    h = undo(h); expect(h.present).toBe(b);
+    h = undo(h); expect(h.present).toBe(a);
+    h = redo(h); h = redo(h); expect(h.present).toBe(c);
+  });
+  it("does nothing past either end", () => {
+    const h = startHistory(a);
+    expect(undo(h)).toBe(h);
+    expect(redo(h)).toBe(h);
+  });
+  it("forgets the redo path after a new change", () => {
+    let h = record(record(startHistory(a), b), c);
+    h = undo(h); h = record(h, a);
+    expect(redo(h).present).toBe(a);
+  });
+  it("does not record a change that changed nothing", () => {
+    const h = startHistory(a);
+    expect(record(h, a)).toBe(h);
+  });
+  it("keeps only the latest 200 steps", () => {
+    let h = startHistory({ rows: [["0"]], pins: {} });
+    for (let i = 1; i <= 250; i++) h = record(h, { rows: [[String(i)]], pins: {} });
+    expect(h.past).toHaveLength(200);
+  });
+});
+
+describe("toCSV", () => {
+  it("quotes cells with commas, quotes or line breaks and doubles inner quotes", () => {
+    expect(toCSV([["a,b", 'say "hi"', "x\ny", "plain"]])).toBe('"a,b","say ""hi""","x\ny",plain\n');
+  });
+  it("writes ragged rows as they are and an empty table as nothing", () => {
+    expect(toCSV([["a"], ["b", "c"]])).toBe("a\nb,c\n");
+    expect(toCSV([])).toBe("");
+  });
+});
+
+describe("moveSelection", () => {
+  it("moves by one and stops at the edges", () => {
+    expect(moveSelection({ row: 0, col: 0 }, -1, -1, 3, 4)).toEqual({ row: 0, col: 0 });
+    expect(moveSelection({ row: 2, col: 3 }, 1, 1, 3, 4)).toEqual({ row: 2, col: 3 });
+    expect(moveSelection({ row: 1, col: 1 }, 1, 0, 3, 4)).toEqual({ row: 2, col: 1 });
+  });
+  it("has no selection in an empty table", () => {
+    expect(moveSelection({ row: 0, col: 0 }, 1, 0, 0, 0)).toBeNull();
+  });
+});
+
+describe("gridModel while an edit waits to be checked", () => {
+  const res = (): CheckResponse => ({
+    header: 0, headings: [{ index: 0, raw: "Name", mapped: false }, { index: 1, raw: "N", code: "n", key: "n", mapped: true }] as never,
+    rows: [{ index: 1, label: "a", recognised: true, cells: [{ raw: "a" }, { raw: "5", key: "n", status: "ok", value: 5 }] }] as never,
+    records: [], issues: [], errors: 0, warnings: 0,
+  });
+  it("shows the text as edited, not as last checked", () => {
+    const m = gridModel([["Name", "N"], ["a", "7"]], res(), true);
+    expect(m.rows[0].cells[1].raw).toBe("7");
+    expect(m.rows[0].cells[1].key).toBe("n");
+  });
+  it("shows the headings as edited too", () => {
+    expect(gridModel([["Name", "Count"], ["a", "5"]], res(), true).headers).toEqual(["Name", "Count"]);
+  });
+  it("falls back to the raw rows after rows were added or removed", () => {
+    const m = gridModel([["Name", "N"], ["a", "5"], ["b", "6"]], res(), false);
+    expect(m.rows.map((r) => r.cells[0].raw)).toEqual(["a", "b"]);
+    expect(m.rows[1].index).toBe(2);
   });
 });

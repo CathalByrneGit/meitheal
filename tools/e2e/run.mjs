@@ -53,15 +53,16 @@ try {
   ok(await b.eval(`document.querySelectorAll('.review td.tone-warning').length`) === 1, "look-alike: exactly one cell marked repaired");
   ok((await b.eval(`document.querySelector('.review td.tone-warning').innerText`)).includes("↻"), "look-alike: the repaired cell has a glyph, not only a colour");
   await b.eval(`document.querySelector('.review td.tone-warning button').click()`);
-  await b.waitFor(`document.body.innerText.includes('repaired: look-alike')`, "drawer");
-  await new Promise((r) => setTimeout(r, 700));
-  const dr = await b.eval(`(()=>{const r=document.querySelector('[role=dialog]').getBoundingClientRect(); return {l:r.left, r:r.right, w:r.width, vw:innerWidth}})()`);
-  ok(dr.r <= dr.vw + 1 && dr.w >= 340, "drawer settles fully inside the window", JSON.stringify(dr));
-  await b.shot(`${SHOTS}/02-repaired-cell-drawer.png`);
-  await b.eval(`(()=>{const i=document.querySelector('[role=dialog] input'); i.value='0'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await clickText("button", "Apply");
+  await b.waitFor(`document.querySelector('.selection')?.innerText.includes('repaired')`, "selected cell is described under the table");
+  ok(true, "look-alike: selecting the cell says why it was flagged");
+  await b.press("Enter");
+  await b.waitFor(`document.querySelector('.review td input.edit')`, "inline editor");
+  await b.shot(`${SHOTS}/02-editing-a-cell.png`);
+  await b.eval(`document.querySelector('.review td input.edit').select()`);
+  await b.type("0");
+  await b.press("Enter");
   await b.waitFor(`/0 warnings/.test(document.querySelector('.review .bar').innerText)`, "warning cleared after fix");
-  ok(true, "look-alike: editing the cell re-runs the check and clears the warning");
+  ok(true, "look-alike: editing the cell in place re-runs the check and clears the warning");
 
   // 3. fuzzy heading: confirm it
   await fresh(A);
@@ -82,16 +83,12 @@ try {
   ok(ex.every((x) => x.disabled) && ex.every((x) => /Fix the 2 error/.test(x.title)), "two unreadable: export disabled and says why", JSON.stringify(ex));
   ok(await b.eval(`document.querySelectorAll('.review td.tone-danger').length`) === 2, "two unreadable: both cells marked");
   await clickText("button", "Next issue");
-  await b.waitFor(`document.querySelector('[role=dialog]')`, "next issue opens its cell");
-  const first = await b.eval(`document.querySelector('[role=dialog]').innerText`);
-  await b.eval(`document.querySelector('[role=dialog] button[aria-label*="lose"], [role=dialog] header button')?.click()`);
-  await new Promise((r) => setTimeout(r, 400));
+  await b.waitFor(`document.querySelector('.selection')?.innerText.includes('Row')`, "next issue selects its cell");
+  const first = await b.eval(`document.querySelector('.selection').innerText`);
   await clickText("button", "Next issue");
-  await b.waitFor(`document.querySelector('[role=dialog]') && document.querySelector('[role=dialog]').innerText !== ${JSON.stringify("")}`, "second issue");
-  const second = await b.eval(`document.querySelector('[role=dialog]').innerText`);
-  ok(first !== second, "Next issue moves to a different cell each time");
-  await b.eval(`document.querySelector('[role=dialog] header button')?.click()`);
-  await new Promise((r) => setTimeout(r, 300));
+  await new Promise((r) => setTimeout(r, 200));
+  const second = await b.eval(`document.querySelector('.selection').innerText`);
+  ok(first !== second, "Next issue moves to a different cell each time", first + " / " + second);
   await b.shot(`${SHOTS}/04-errors-block-export.png`);
 
   // 5. no header: raw table still shown
@@ -145,15 +142,111 @@ try {
   await open("lookalike.csv");
   await b.waitFor(`document.querySelector('.review td.tone-warning')`, "table");
   await b.eval(`document.querySelector('.review td.tone-warning button').click()`);
-  await b.waitFor(`document.body.innerText.includes('repaired: look-alike')`, "drawer");
-  await b.eval(`(()=>{const i=document.querySelector('[role=dialog] input'); i.value='7'; i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await clickText("button", "Apply");
+  await b.press("Enter");
+  await b.eval(`document.querySelector('.review td input.edit').select()`);
+  await b.type("7");
+  await b.press("Enter");
   await b.waitFor(`/\\d+ warnings?/.test(document.querySelector('.review .bar').innerText)`, "edit applied");
   await open("real.csv");
   await b.waitFor(`document.body.innerText.includes('Discard your edits?')`, "discard prompt");
   ok(true, "editing then opening another file asks before discarding");
   await clickText("button", "Keep editing");
   await b.waitFor(`!document.body.innerText.includes('Discard your edits?')`, "prompt closed");
+
+  // 10. editing the table
+  const R = ".review";
+  const cellText = (r, c) => b.eval(`document.querySelector('${R} button[data-r="${r}"][data-c="${c}"] .text')?.innerText ?? null`);
+  const focused = () => b.eval(`(()=>{const e=document.activeElement; return e&&e.dataset? e.dataset.r+','+e.dataset.c : ''})()`);
+  const rowCount = () => b.eval(`document.querySelectorAll('${R} tbody tr').length`);
+  const barText = () => b.eval(`document.querySelector('${R} .bar').innerText`);
+  await fresh(A);
+  await b.eval(`window.__blobs=[]; window.__dl=[]; HTMLAnchorElement.prototype.click=function(){window.__dl.push(this.download)}; URL.createObjectURL=(x)=>{window.__blobs.push(x); return 'blob:x'}; 0`);
+  await open("real.csv");
+  await b.waitFor(`document.querySelectorAll('${R} tbody tr').length===32 && /0 errors/.test(document.querySelector('${R} .bar').innerText)`, "table");
+  ok((await cellText(0, 2)) === "159", "editing: Carlow dwellings starts at 159");
+  await b.eval(`document.querySelector('${R} button[data-r="0"][data-c="2"]').click()`);
+  // typing a character starts an edit that replaces the cell
+  await b.press("9", { text: "9" });
+  ok(await b.eval(`document.querySelector('${R} td input.edit')?.value`) === "9", "editing: typing on a selected cell starts an edit with that character");
+  await b.type("9");
+  await b.press("Enter");
+  ok((await cellText(0, 2)) === "99", "editing: Enter saves the new value");
+  ok((await focused()) === "1,2", "editing: Enter moves down to the next row", await focused());
+  await b.waitFor(`/1 error/.test(document.querySelector('${R} .bar').innerText)`, "re-check after edit");
+  ok(true, "editing: the check re-runs and finds the sum no longer adds up");
+  // undo and redo, by keyboard and by button
+  await b.press("z", { ctrl: true });
+  await b.waitFor(`/0 errors/.test(document.querySelector('${R} .bar').innerText)`, "undone");
+  ok((await cellText(0, 2)) === "159", "editing: Ctrl+Z restores the value and the clean result");
+  await clickText(`${R} .bar button`, "Redo");
+  await b.waitFor(`/1 error/.test(document.querySelector('${R} .bar').innerText)`, "redone");
+  ok((await cellText(0, 2)) === "99", "editing: the Redo button re-applies it");
+  await b.shot(`${SHOTS}/08-edited-table.png`);
+  // download as edited works even while the table has errors
+  const dlState = await b.eval(`[...document.querySelectorAll('${R} .bar button')].find(x=>x.innerText.includes('Download as edited'))?.disabled`);
+  ok(dlState === false, "download as edited: available while errors remain");
+  await clickText(`${R} .bar button`, "Download as edited");
+  await b.waitFor(`window.__blobs.length>0`, "edited file");
+  const edited = await b.eval(`window.__blobs[window.__blobs.length-1].text()`);
+  const bom = await b.eval(`window.__blobs[window.__blobs.length-1].arrayBuffer().then(a=>Array.from(new Uint8Array(a).slice(0,3)).join())`);
+  ok(bom === "239,187,191" && edited.includes("Planning.Authority") && edited.includes("Carlow County Council,99,") , "download as edited: the CSV holds the edited value", edited.slice(0, 120));
+  ok((await b.eval(`window.__dl[window.__dl.length-1]`)) === "real-edited.csv", "download as edited: named <file>-edited.csv");
+  await clickText(`${R} .bar button`, "Undo");
+  await b.waitFor(`/0 errors/.test(document.querySelector('${R} .bar').innerText)`, "undone via button");
+  // escape cancels
+  await b.eval(`document.querySelector('${R} button[data-r="0"][data-c="2"]').focus()`);
+  await b.press("Enter");
+  await b.eval(`document.querySelector('${R} td input.edit').select()`);
+  await b.type("5");
+  await b.press("Escape");
+  ok((await cellText(0, 2)) === "159" && !(await b.eval(`!!document.querySelector('${R} td input.edit')`)), "editing: Esc cancels and leaves the value alone");
+  // tab moves right
+  await b.press("Enter");
+  await b.eval(`document.querySelector('${R} td input.edit').select()`);
+  await b.type("160");
+  await b.press("Tab");
+  ok((await focused()) === "0,3" && (await cellText(0, 2)) === "160", "editing: Tab saves and moves right", await focused());
+  await b.press("z", { ctrl: true });
+  // arrows and delete
+  await b.eval(`document.querySelector('${R} button[data-r="0"][data-c="2"]').focus()`);
+  await b.press("ArrowDown"); await b.press("ArrowRight");
+  ok((await focused()) === "1,3", "editing: arrow keys move between cells", await focused());
+  await b.press("Delete");
+  ok((await cellText(1, 3)) === "", "editing: Delete clears the cell");
+  await b.press("z", { ctrl: true });
+  ok((await cellText(1, 3)) === "31", "editing: undo brings the cleared value back", String(await cellText(1, 3)));
+  // paste from a spreadsheet
+  await b.eval(`document.querySelector('${R} button[data-r="0"][data-c="2"]').focus()`);
+  await b.eval(`(()=>{const dt=new DataTransfer(); dt.setData('text/plain','1\\t2\\n3\\t4'); document.activeElement.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))})()`);
+  await new Promise((r) => setTimeout(r, 200));
+  const pasted = [await cellText(0, 2), await cellText(0, 3), await cellText(1, 2), await cellText(1, 3)].join(",");
+  ok(pasted === "1,2,3,4", "editing: pasting a block fills the cells from the selected one", pasted);
+  await b.press("z", { ctrl: true });
+  ok((await cellText(0, 2)) === "159", "editing: one undo reverses the whole paste");
+  // delete and add rows
+  ok((await rowCount()) === 32, "rows: 32 to start");
+  await b.eval(`document.querySelector('${R} button[aria-label="Delete row 2"]').click()`);
+  await b.waitFor(`document.querySelectorAll('${R} tbody tr').length===31`, "row deleted");
+  ok(!(await b.eval(`document.querySelector('${R} tbody').innerText.includes('Carlow County Council')`)), "rows: the deleted row is gone");
+  await clickText(`${R} .foot button`, "Add row");
+  await b.waitFor(`document.querySelectorAll('${R} tbody tr').length===32`, "row added");
+  ok((await b.eval(`document.querySelector('${R} tbody tr:last-child td:nth-child(3) .text').innerText`)) === "", "rows: Add row appends a blank row");
+  await b.press("z", { ctrl: true }); await b.press("z", { ctrl: true });
+  await b.waitFor(`document.querySelectorAll('${R} tbody tr').length===32 && document.querySelector('${R} tbody').innerText.includes('Carlow County Council')`, "undo of row changes");
+  ok(true, "rows: two undos put the table back");
+  await b.waitFor(`/0 errors/.test(document.querySelector('${R} .bar').innerText)`, "clean again");
+
+  // heading edit fixes a misread heading
+  await fresh(A);
+  await open("fuzzy.csv");
+  await b.waitFor(`document.body.innerText.includes('1 to confirm')`, "fuzzy");
+  await b.eval(`document.querySelector('${R} thead button.h[aria-label*="Dwelings"]').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);
+  await b.waitFor(`document.querySelector('${R} thead input.edit')`, "heading editor");
+  await b.eval(`document.querySelector('${R} thead input.edit').select()`);
+  await b.type("Dwellings");
+  await b.press("Enter");
+  await b.waitFor(`!document.body.innerText.includes('to confirm')`, "heading fixed");
+  ok(true, "headings: editing a misread heading re-maps it with nothing left to confirm");
 } catch (e) {
   console.log("FAIL  harness error: " + e.message); fails++;
   try { await b.shot(`${SHOTS}/zz-failure.png`); } catch {}
