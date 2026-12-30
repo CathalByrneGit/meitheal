@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -21,6 +22,7 @@ import (
 	"github.com/CathalByrneGit/meitheal/packages"
 	"github.com/CathalByrneGit/meitheal/returns"
 	"github.com/CathalByrneGit/meitheal/vocab"
+	"github.com/CathalByrneGit/meitheal/web"
 )
 
 const usage = `meitheal - open schema for Irish planning applications
@@ -35,6 +37,7 @@ const usage = `meitheal - open schema for Irish planning applications
   meitheal validate [-in file]            validate canonical JSONL (stdin); exit 1 on errors
   meitheal returns [-pkg dir] [-in t.csv] [-period 2025]   a return table (CSV from Excel, or from: ocrkit csv -what tables) -> JSONL;
                                             issues on stderr; exit 1 on errors. Default package: planning-returns
+  meitheal serve [-addr 127.0.0.1:8080] [-pkg dir]... [-ocrkit path]   local web app (loopback only)
   meitheal package check <dir>            validate a package directory (manifest, headings, entities, constraints)
   meitheal package show [dir]             describe a package: columns, constraints, and checks deliberately not made
   meitheal package schema [dir]           JSON Schema of a package's records
@@ -44,6 +47,15 @@ func fail(err error) {
 	fmt.Fprintln(os.Stderr, "meitheal:", err)
 	os.Exit(1)
 }
+
+// version is the program version; set with -ldflags "-X main.version=...".
+var version = "dev"
+
+// multiFlag collects a repeatable string flag.
+type multiFlag []string
+
+func (m *multiFlag) String() string     { return strings.Join(*m, ",") }
+func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
 
 // loadPackage reads a package directory, or the built-in planning package for "".
 func loadPackage(dir string) (*pack.Package, error) {
@@ -222,6 +234,31 @@ func main() {
 			os.Exit(1)
 		}
 
+	case "serve":
+		fs := flag.NewFlagSet("serve", flag.ExitOnError)
+		addr := fs.String("addr", "127.0.0.1:8080", "address to listen on (loopback only)")
+		ocr := fs.String("ocrkit", "", "path to the ocrkit binary (default: ocrkit on PATH, if any)")
+		var dirs multiFlag
+		fs.Var(&dirs, "pkg", "package directory to offer besides the built-in one (repeatable)")
+		fs.Parse(args)
+		builtin, err := packages.Planning()
+		if err != nil {
+			fail(err)
+		}
+		cfg := web.Config{Addr: *addr, Packages: []*pack.Package{builtin}, OCRKit: *ocr, Version: version}
+		for _, d := range dirs {
+			p, err := loadPackage(d)
+			if err != nil {
+				fail(fmt.Errorf("-pkg %s: %w", d, err))
+			}
+			cfg.Packages = append(cfg.Packages, p)
+		}
+		if cfg.OCRKit == "" {
+			cfg.OCRKit, _ = exec.LookPath("ocrkit")
+		}
+		if err := web.Serve(ctx, cfg); err != nil {
+			fail(err)
+		}
 	case "package":
 		if len(args) == 0 {
 			fail(fmt.Errorf("usage: package check <dir> | show [dir] | schema [dir]"))
