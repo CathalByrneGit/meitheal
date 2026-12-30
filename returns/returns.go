@@ -35,10 +35,12 @@ type Record struct {
 
 // Result of parsing one table.
 type Result struct {
-	Records []Record
-	Issues  []model.Issue
-	Columns []string // canonical key per column of the header row, "" if unmapped
-	Header  int      // index of the header row
+	Records  []Record
+	Issues   []model.Issue
+	Columns  []string        // canonical key per column of the header row, "" if unmapped
+	Header   int             // index of the header row
+	Headings []HeadingResult // how each header cell was mapped
+	Rows     []RowResult     // every input row below the header, with per-cell results
 }
 
 // Errors counts issues of severity error.
@@ -69,9 +71,13 @@ func (c colSpec) key() string {
 // readHeader maps one row to column specs and returns how many cells matched.
 // A repeating column takes its measure from the heading text, or else from its
 // order of appearance (first occurrence: first measure, second: second).
-func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue) {
+func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue, []HeadingResult) {
 	var notes []model.Issue
 	specs := make([]colSpec, len(row))
+	heads := make([]HeadingResult, len(row))
+	for i, cell := range row {
+		heads[i] = HeadingResult{Index: i, Raw: cell}
+	}
 	seen := map[string]int{}
 	matched := 0
 	for i, cell := range row {
@@ -82,6 +88,7 @@ func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue) {
 		}
 		matched++
 		specs[i].code = hm.Code
+		heads[i].Mapped, heads[i].Code, heads[i].Fuzzy, heads[i].Score = true, hm.Code, hm.Fuzzy, hm.Score
 		if hm.Fuzzy {
 			notes = append(notes, model.Issue{Severity: model.Warning, Field: "header",
 				Message: fmt.Sprintf("heading %q mapped to %q by similarity (%.2f); please confirm", strings.TrimSpace(cell), hm.Code, hm.Score)})
@@ -100,7 +107,10 @@ func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue) {
 		specs[i].measure = m
 		seen[hm.Code]++
 	}
-	return specs, matched, notes
+	for i := range specs {
+		heads[i].Key = specs[i].key()
+	}
+	return specs, matched, notes, heads
 }
 
 // Parse reads rows (header row first, possibly after a few title rows).
@@ -108,9 +118,9 @@ func Parse(p *pack.Package, rows [][]string, opt Options) (*Result, error) {
 	res := &Result{Header: -1}
 	var specs []colSpec
 	for i := 0; i < len(rows) && i < 12; i++ {
-		s, n, notes := readHeader(p, rows[i])
+		s, n, notes, heads := readHeader(p, rows[i])
 		if n >= 3 {
-			specs, res.Header = s, i
+			specs, res.Header, res.Headings = s, i, heads
 			res.Issues = append(res.Issues, notes...)
 			break
 		}
@@ -128,8 +138,19 @@ func Parse(p *pack.Package, rows [][]string, opt Options) (*Result, error) {
 
 	for ri := res.Header + 1; ri < len(rows); ri++ {
 		row := rows[ri]
-		if entityCol >= len(row) {
+		if entityCol >= len(row) || blankRow(row) {
 			continue
+		}
+		rr := RowResult{Index: ri, Label: row[entityCol], Cells: make([]CellResult, len(row))}
+		parsed := map[string]Cell{}
+		for ci, raw := range row {
+			rr.Cells[ci].Raw = raw
+			if ci >= len(specs) || specs[ci].code == "" || specs[ci].code == p.EntityColumn {
+				continue
+			}
+			c := ParseCount(raw)
+			parsed[specs[ci].key()] = c
+			rr.Cells[ci].Key, rr.Cells[ci].Status, rr.Cells[ci].Value, rr.Cells[ci].Note = specs[ci].key(), cellStatus(c.Status), c.Value, c.Note
 		}
 		name, total, ok := p.Resolve(row[entityCol])
 		if !ok {
@@ -137,21 +158,34 @@ func Parse(p *pack.Package, rows [][]string, opt Options) (*Result, error) {
 				res.Issues = append(res.Issues, model.Issue{Severity: model.Warning, Field: fmt.Sprintf("row %d", ri+1),
 					Message: fmt.Sprintf("row not recognised as a known %s: %q", p.EntityColumn, row[entityCol])})
 			}
+			res.Rows = append(res.Rows, rr)
 			continue
 		}
-		rec := Record{Package: p.Name, Entity: name, EntityID: model.Slug(name), Period: opt.Period, Source: opt.Source, Total: total, Values: map[string]int{}}
-		cells := map[string]Cell{}
-		for ci, s := range specs {
-			if s.code == "" || s.code == p.EntityColumn || ci >= len(row) {
-				continue
+		rr.Recognised, rr.Entity, rr.EntityID, rr.Total = true, name, model.Slug(name), total
+		rec := Record{Package: p.Name, Entity: name, EntityID: rr.EntityID, Period: opt.Period, Source: opt.Source, Total: total, Values: map[string]int{}}
+		issues, inferred := fill(p, &rec, parsed)
+		for ci := range rr.Cells {
+			if k := rr.Cells[ci].Key; k != "" && inferred[k] {
+				v := rec.Values[k]
+				rr.Cells[ci].Status, rr.Cells[ci].Value = CellInferred, &v
+				rr.Cells[ci].Note = fmt.Sprintf("unreadable (%q); inferred %d from the arithmetic", rr.Cells[ci].Raw, v)
 			}
-			cells[s.key()] = ParseCount(row[ci])
 		}
-		res.Issues = append(res.Issues, fill(p, &rec, cells)...)
+		res.Issues = append(res.Issues, issues...)
 		res.Issues = append(res.Issues, Validate(p, &rec)...)
 		res.Records = append(res.Records, rec)
+		res.Rows = append(res.Rows, rr)
 	}
 	return res, nil
+}
+
+func blankRow(row []string) bool {
+	for _, c := range row {
+		if strings.TrimSpace(c) != "" {
+			return false
+		}
+	}
+	return true
 }
 
 func hasNumbers(row []string, skip int) bool {
@@ -166,7 +200,7 @@ func hasNumbers(row []string, skip int) bool {
 // fill copies readable cells into the record, recovers one unreadable cell per
 // sumEquals constraint from the arithmetic, and reports every repaired,
 // unreadable or inferred cell.
-func fill(p *pack.Package, rec *Record, cells map[string]Cell) []model.Issue {
+func fill(p *pack.Package, rec *Record, cells map[string]Cell) ([]model.Issue, map[string]bool) {
 	var out []model.Issue
 	add := func(s model.Severity, key, msg string) {
 		out = append(out, model.Issue{Severity: s, Field: rec.EntityID + "/" + key, Message: msg})
@@ -233,7 +267,7 @@ func fill(p *pack.Package, rec *Record, cells map[string]Cell) []model.Issue {
 			add(model.Error, key, fmt.Sprintf("cannot read %q as a number", c.Raw))
 		}
 	}
-	return out
+	return out, inferred
 }
 
 // Validate evaluates the package's constraints on one record. Each constraint
