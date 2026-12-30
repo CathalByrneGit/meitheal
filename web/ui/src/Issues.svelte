@@ -40,5 +40,6 @@
   li { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--border-muted); border-radius: 6px; background: var(--bg-surface); }
   button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   button:focus-visible { outline: 2px solid var(--accent-blue); }
+  li :global(.kit-chip), li > :global(span:first-child) { justify-self: start; }
   .field { color: var(--text-muted); font-size: 0.75rem; }
 </style>
