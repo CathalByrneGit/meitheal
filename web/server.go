@@ -130,7 +130,10 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 }
 
 // routes registers the endpoints added by later files.
-func (s *server) routes(mux *http.ServeMux) {}
+func (s *server) routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/packages/{id}", s.packageDetail)
+	mux.HandleFunc("POST /api/check", s.check)
+}
 
 func loopback(addr string) error {
 	host, _, err := net.SplitHostPort(addr)
