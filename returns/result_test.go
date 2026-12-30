@@ -1,6 +1,9 @@
 package returns
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestRowsReportCellStates(t *testing.T) {
 	rows := table(
@@ -78,5 +81,49 @@ func TestUnrecognisedRowIsListed(t *testing.T) {
 	}
 	if r := res.Rows[1]; r.Recognised || r.Entity != "" || r.Label != "Atlantis" {
 		t.Errorf("unrecognised row: %+v", r)
+	}
+}
+
+func TestPinOverridesMapping(t *testing.T) {
+	h := []string{"Planning Authority", "Dwelings rec", "Commercial buildings", "Agricultural buildings"}
+	rows := [][]string{h, {"Carlow County Council", "159", "15", "28"}}
+	res, err := Parse(planning(t), rows, Options{Pin: map[int]string{1: "dwellings"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hd := res.Headings[1]; !hd.Mapped || !hd.Pinned || hd.Fuzzy || hd.Key != "received.dwellings" {
+		t.Errorf("pinned heading: %+v", hd)
+	}
+	if find(res.Issues, "by similarity") != nil {
+		t.Errorf("a pinned heading must not raise a fuzzy warning: %v", res.Issues)
+	}
+	if res.Records[0].Values["received.dwellings"] != 159 {
+		t.Errorf("values: %v", res.Records[0].Values)
+	}
+}
+
+func TestPinMapsUnmappedHeading(t *testing.T) {
+	h := append(strings.Split(header, "|"), "Notes")
+	rows := [][]string{h, append(row(nil), "12")}
+	res, err := Parse(planning(t), rows, Options{Pin: map[int]string{10: "deferred"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := res.Records[0].Values["deferred"]; !ok || v != 12 {
+		t.Fatalf("deferred: %v %v", v, ok)
+	}
+}
+
+func TestPinOutOfRange(t *testing.T) {
+	_, err := Parse(planning(t), table(row(nil)), Options{Pin: map[int]string{99: "dwellings"}})
+	if err == nil || !strings.Contains(err.Error(), "column 99 out of range") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestPinUnknownCode(t *testing.T) {
+	_, err := Parse(planning(t), table(row(nil)), Options{Pin: map[int]string{1: "nonsense"}})
+	if err == nil || !strings.Contains(err.Error(), `unknown column "nonsense"`) {
+		t.Fatalf("err = %v", err)
 	}
 }

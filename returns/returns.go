@@ -18,6 +18,9 @@ import (
 type Options struct {
 	Period string // e.g. "2025", copied to every record
 	Source string // e.g. the file name
+	// Pin maps a column index of the header row to a column code, overriding the
+	// heading mapping. A pinned heading counts as confirmed by a person.
+	Pin map[int]string
 }
 
 // Record is one row of a return: one entity (e.g. a planning authority) for a
@@ -71,7 +74,7 @@ func (c colSpec) key() string {
 // readHeader maps one row to column specs and returns how many cells matched.
 // A repeating column takes its measure from the heading text, or else from its
 // order of appearance (first occurrence: first measure, second: second).
-func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue, []HeadingResult) {
+func readHeader(p *pack.Package, row []string, pin map[int]string) ([]colSpec, int, []model.Issue, []HeadingResult) {
 	var notes []model.Issue
 	specs := make([]colSpec, len(row))
 	heads := make([]HeadingResult, len(row))
@@ -83,6 +86,10 @@ func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue, [
 	for i, cell := range row {
 		text := strings.ToUpper(strings.Join(strings.Fields(tidy.Replace(cell)), " "))
 		hm, ok := p.MapHeading(text)
+		if code, pinned := pin[i]; pinned {
+			hm, ok = pack.HeadingMatch{Code: code}, true
+			heads[i].Pinned = true
+		}
 		if !ok {
 			continue
 		}
@@ -116,10 +123,24 @@ func readHeader(p *pack.Package, row []string) ([]colSpec, int, []model.Issue, [
 // Parse reads rows (header row first, possibly after a few title rows).
 func Parse(p *pack.Package, rows [][]string, opt Options) (*Result, error) {
 	res := &Result{Header: -1}
+	known := map[string]bool{}
+	for _, c := range p.Headings.Codes {
+		known[c.Code] = true
+	}
+	for _, code := range opt.Pin {
+		if !known[code] {
+			return nil, fmt.Errorf("pin: unknown column %q", code)
+		}
+	}
 	var specs []colSpec
 	for i := 0; i < len(rows) && i < 12; i++ {
-		s, n, notes, heads := readHeader(p, rows[i])
+		s, n, notes, heads := readHeader(p, rows[i], opt.Pin)
 		if n >= 3 {
+			for col := range opt.Pin {
+				if col < 0 || col >= len(s) {
+					return nil, fmt.Errorf("pin: column %d out of range (the header row has %d columns)", col, len(s))
+				}
+			}
 			specs, res.Header, res.Headings = s, i, heads
 			res.Issues = append(res.Issues, notes...)
 			break
