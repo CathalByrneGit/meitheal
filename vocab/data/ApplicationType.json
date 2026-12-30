@@ -1,0 +1,34 @@
+{
+  "field": "ApplicationType",
+  "description": "Kind of application. Order of rules matters: specific kinds are tested before PERMISSION/RETENTION.",
+  "codes": [
+    {"code": "NONE", "description": "Blank or N/A."},
+    {"code": "PERMISSION", "description": "Ordinary permission."},
+    {"code": "RETENTION", "description": "Retention permission."},
+    {"code": "PERMISSION_AND_RETENTION", "description": "Combined permission and retention."},
+    {"code": "OUTLINE_PERMISSION", "description": "Outline permission."},
+    {"code": "PERMISSION_CONSEQUENT", "description": "Permission consequent on / following an outline permission."},
+    {"code": "EXTENSION_OF_DURATION", "description": "Extension (or further extension) of the duration of a permission."},
+    {"code": "APPROVAL", "description": "Approval."},
+    {"code": "EXEMPTION_OR_SECTION5", "description": "Section 5 declaration, certificate of exemption, or s.179A exemption."},
+    {"code": "LOCAL_AUTHORITY_DEV_PART8", "description": "Local authority own development (Part 8) and public-consultation procedures."},
+    {"code": "STRATEGIC_DEV_ZONE", "description": "Strategic Development Zone application."},
+    {"code": "LARGE_SCALE_HOUSING_OR_RED", "description": "SHD, LRD or RED III applications."},
+    {"code": "COMPLIANCE", "description": "Compliance with conditions."}
+  ],
+  "rules": [
+    {"id": "blank", "pattern": "^(|N/A|NA)$", "code": "NONE"},
+    {"id": "sec5", "pattern": "SECT(ION|\\.)? ?5|PART 5 OF|CERT.*EXEMPTION|EXEMPTION|179 ?A", "code": "EXEMPTION_OR_SECTION5"},
+    {"id": "part8", "pattern": "PART (8|VLLL|VIII)|PART X|PART 10", "code": "LOCAL_AUTHORITY_DEV_PART8"},
+    {"id": "extension", "pattern": "EXTENSION OF DURATION|EXT\\.? OF DURATION", "code": "EXTENSION_OF_DURATION"},
+    {"id": "outline_conseq", "pattern": "CONSEQ|CONSQ|ON FOOT OF OUTLINE|FOLLOWING GRANT OF OUTLINE", "code": "PERMISSION_CONSEQUENT"},
+    {"id": "outline", "pattern": "OUTLINE", "code": "OUTLINE_PERMISSION"},
+    {"id": "sdz", "pattern": "SDZ", "code": "STRATEGIC_DEV_ZONE"},
+    {"id": "shd_lrd", "pattern": "SHD|LRD|STRATEGIC HOUSING|RED ?III", "code": "LARGE_SCALE_HOUSING_OR_RED"},
+    {"id": "perm_ret", "pattern": "(PERMISSION|PERM).*(AND|&).*RETENTION", "code": "PERMISSION_AND_RETENTION"},
+    {"id": "retention", "pattern": "RETENTION", "code": "RETENTION"},
+    {"id": "permission", "pattern": "^(TEMPORARY )?PERMISSION$", "code": "PERMISSION"},
+    {"id": "approval", "pattern": "^APPROVAL$", "code": "APPROVAL"},
+    {"id": "compliance", "pattern": "COMPLIANCE", "code": "COMPLIANCE"}
+  ]
+}

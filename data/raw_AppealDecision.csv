@@ -1,0 +1,260 @@
+authority,raw_value,n
+Cavan County Council,,6376
+Dun Laoghaire Rathdown County Council,,34312
+Galway City Council,,3225
+Longford County Council,,2841
+Louth County Council,,10535
+Mayo County Council,,11393
+Monaghan County Council,,6259
+Offaly County Council,,6741
+Roscommon County Council,,6412
+Waterford City and County Council,,10045
+Wicklow County Council,,13588
+Dublin City Council,APPEAL DECLARED INVALID,5
+Fingal County Council,Appeal declared Invalid                           ,14
+Dublin City Council,APPEAL WITHDRAWN,91
+Fingal County Council,Appeal Withdrawn                                  ,89
+South Dublin County Council,APPEAL WITHDRAWN                                                                ,142
+Dublin City Council,APPLICATION WITHDRAWN,21
+Fingal County Council,Application Withdrawn                             ,18
+Fingal County Council,,18856
+Kildare County Council,,15427
+Laois County Council,,8154
+Limerick County Council,,12627
+Meath County Council,,16785
+Sligo County Council,,4629
+South Dublin County Council,,30489
+Tipperary County Council,,14935
+South Dublin County Council,APPEAL DECLARED INVALID                                                         ,28
+South Dublin County Council,APPEAL DECLARED WITHDRAWN                                                       ,20
+Carlow County Council,,4617
+Cork City Council,,6246
+Dublin City Council,,22862
+Kilkenny County Council,,8805
+Westmeath County Council,,6194
+Fingal County Council,Amend Condition(s) & Remove Condition(s)          ,2
+Dublin City Council,APPEAL DISMISSED,5
+Dun Laoghaire Rathdown County Council,APPEAL DISMISSED,18
+Dublin City Council,ATTACH CONDITIONS,42
+Carlow County Council,CONDITIONAL,76
+Clare County Council,,11017
+Cork County Council,,128276
+Donegal County Council,,21950
+Galway County Council,,18904
+Kerry County Council,,12977
+Leitrim County Council,,2126
+Dublin City Council,AMEND CONDITIONS,94
+South Dublin County Council,APPEAL DISMISSED                                                                ,6
+Dun Laoghaire Rathdown County Council,APPEAL HAS BEEN DECLARED INVALID,43
+Dun Laoghaire Rathdown County Council,APPLICATION DECLARED WITHDRAWN ON APPEAL,37
+Dun Laoghaire Rathdown County Council,"ATTACH CON ,AMEND CON & REMOVE CONS",10
+Fingal County Council,"Attach Con(s),Amend Con(s) & Remove Cons          ",2
+South Dublin County Council,ATTACH CONDITION(S) & AMEND CONDITION(S)                                        ,10
+Fingal County Council,Attach Condition(s)& Remove Condition(s)          ,9
+Clare County Council,CONDITIONAL,66
+Kerry County Council,CONDITIONAL,329
+Waterford City and County Council,CONDITIONAL,218
+Cork City Council,CONDITIONAL,309
+Leitrim County Council,CONDITIONAL,33
+Longford County Council,CONDITIONAL,54
+Monaghan County Council,CONDITIONAL,57
+Roscommon County Council,CONDITIONAL,85
+Sligo County Council,CONDITIONAL,79
+Tipperary County Council,CONDITIONAL,190
+Westmeath County Council,CONDITIONAL,1
+Wicklow County Council,CONDITIONAL,365
+South Dublin County Council,DECLARED EXEMPT & NOT EXEMPT                                                    ,5
+South Dublin County Council,ATTACH CON(S) & REMOVE CON(S)                                                   ,17
+Dun Laoghaire Rathdown County Council,ATTACH CONDITION(S) & AMEND CONDITION(S),32
+Cavan County Council,CONDITIONAL,94
+Donegal County Council,CONDITIONAL,211
+Kildare County Council,CONDITIONAL,352
+Kilkenny County Council,CONDITIONAL,63
+Laois County Council,CONDITIONAL,95
+Limerick County Council,CONDITIONAL,293
+Louth County Council,CONDITIONAL,178
+Meath County Council,CONDITIONAL,92
+Offaly County Council,CONDITIONAL,89
+Dun Laoghaire Rathdown County Council,DECLARATION OF NON-EXEMPTION,4
+South Dublin County Council,DECLARED EXEMPT                                                                 ,13
+Cavan County Council,DISMISSED,3
+Mayo County Council,DISMISSED,1
+Monaghan County Council,DISMISSED,3
+Roscommon County Council,DISMISSED,1
+Dun Laoghaire Rathdown County Council,DECLARATION OF EXEMPTION,4
+Clare County Council,DISMISSED,5
+Donegal County Council,DISMISSED,3
+Galway County Council,DISMISSED,4
+Kerry County Council,DISMISSED,6
+Kildare County Council,DISMISSED,4
+Leitrim County Council,DISMISSED,1
+Limerick County Council,DISMISSED,5
+Sligo County Council,DISMISSED,1
+South Dublin County Council,GRANT PERM FOR RETN & REF PERM FOR RETN                                         ,5
+Fingal County Council,Appeal Dismissed                                  ,4
+South Dublin County Council,APPEAL NOT CONSIDERED                                                           ,4
+South Dublin County Council,APPLICATION WITHDRAWN ON APPEAL                                                 ,27
+South Dublin County Council,"ATTACH CON(S),AMEND CON(S) & REMOVE CONS                                        ",9
+Fingal County Council,Attach Condition(s) & Amend Condition(s)          ,12
+Galway City Council,CONDITIONAL,197
+Galway County Council,CONDITIONAL,316
+Mayo County Council,CONDITIONAL,22
+South Dublin County Council,DECLARED NOT EXEMPT                                                             ,23
+Louth County Council,DISMISSED,4
+Meath County Council,DISMISSED,4
+Tipperary County Council,DISMISSED,6
+South Dublin County Council,GRANT A LICENCE                                                                 ,1
+Wicklow County Council,DISMISSED,8
+South Dublin County Council,GRANT OUTLINE PERMISSION                                                        ,10
+Fingal County Council,Grant Permission                                  ,929
+Fingal County Council,Grant Permission & Grant Outline Perm.            ,2
+Fingal County Council,Grant Permission & Refuse Permission              ,27
+South Dublin County Council,GRANT PERMISSION & REFUSE PERMISSION                                            ,43
+Cork City Council,DISMISSED,10
+Kilkenny County Council,DISMISSED,5
+Longford County Council,DISMISSED,2
+Offaly County Council,DISMISSED,3
+Waterford City and County Council,DISMISSED,7
+Westmeath County Council,DISMISSED,3
+Dun Laoghaire Rathdown County Council,GRANT APPROVAL,2
+Fingal County Council,Grant Perm & Ret and Refuse Ret                   ,1
+South Dublin County Council,GRANT RETENTION                                                                 ,3
+Fingal County Council,Grant Retention & Refuse Permission               ,2
+Carlow County Council,MODIFIED,3
+Cavan County Council,MODIFIED,1
+Cork City Council,MODIFIED,21
+Kerry County Council,MODIFIED,25
+Longford County Council,MODIFIED,1
+Monaghan County Council,MODIFIED,13
+Offaly County Council,MODIFIED,5
+Roscommon County Council,MODIFIED,9
+Waterford City and County Council,MODIFIED,13
+Fingal County Council,Grant Leave to Appeal                             ,1
+South Dublin County Council,GRANT LEAVE TO APPEAL                                                           ,1
+Dun Laoghaire Rathdown County Council,GRANT OUTLINE PERMISSION,9
+Dublin City Council,GRANT PERMISSION,875
+Dun Laoghaire Rathdown County Council,GRANT PERMISSION,2532
+Dublin City Council,GRANT PERMISSION & RETENTION PERMISSION,41
+Fingal County Council,Grant Retention & Refuse Retention                ,2
+Clare County Council,MODIFIED,156
+Louth County Council,MODIFIED,92
+Mayo County Council,MODIFIED,161
+Dun Laoghaire Rathdown County Council,REFUSE APPROVAL,1
+South Dublin County Council,REFUSE LEAVE TO APPEAL                                                          ,16
+South Dublin County Council,REFUSE PERM. & GRANT PERM. FOR RETENTION                                        ,5
+Fingal County Council,Grant Permission & Refuse Retention               ,2
+Dublin City Council,GRANT RETENTION PERMISSION,67
+South Dublin County Council,INVALID APPEAL                                                                  ,1
+Donegal County Council,MODIFIED,11
+Galway County Council,MODIFIED,22
+Kildare County Council,MODIFIED,60
+Kilkenny County Council,MODIFIED,119
+Laois County Council,MODIFIED,13
+South Dublin County Council,GRANT PERMISSION                                                                ,1210
+Dun Laoghaire Rathdown County Council,GRANT PERMISSION & REFUSE PERMISSION,122
+Wexford County Council,Granted (Conditional),291
+Dublin City Council,INVALID,3
+Dublin City Council,LEAVE TO APPEAL REFUSED,17
+Fingal County Council,Leave to Appeal Withdrawn                         ,1
+Galway City Council,MODIFIED,10
+Westmeath County Council,MODIFIED,102
+Wicklow County Council,MODIFIED,39
+Dun Laoghaire Rathdown County Council,NEW DETERMINATION DATE,1
+Dublin City Council,QUASHED BY HIGH COURT,3
+Dun Laoghaire Rathdown County Council,REFUSE LEAVE TO APPEAL,27
+South Dublin County Council,REFUSE LEAVE TO APPLY FOR SUBSTITUTE CONSENT                                    ,1
+Dun Laoghaire Rathdown County Council,REFUSE OUTLINE PERMISSION,17
+Tipperary County Council,MODIFIED,44
+Wexford County Council,n/a,17757
+South Dublin County Council,PART EXEMPT & PART NOT EXEMPT                                                   ,1
+Dublin City Council,REFUSE OUTLINE PERMISSION,1
+South Dublin County Council,REFUSE OUTLINE PERMISSION                                                       ,24
+South Dublin County Council,REFUSE PERMISSION                                                               ,1151
+South Dublin County Council,REFUSE RETENTION                                                                ,7
+Galway City Council,REFUSED,103
+Longford County Council,REFUSED,56
+Mayo County Council,REFUSED,133
+Monaghan County Council,REFUSED,42
+Offaly County Council,REFUSED,54
+Roscommon County Council,REFUSED,67
+Tipperary County Council,REFUSED,109
+Waterford City and County Council,REFUSED,129
+Leitrim County Council,MODIFIED,1
+Limerick County Council,MODIFIED,17
+Meath County Council,MODIFIED,232
+Sligo County Council,MODIFIED,7
+South Dublin County Council,REFUSE APPROVAL                                                                 ,1
+Fingal County Council,Refuse Leave to Appeal                            ,17
+Dun Laoghaire Rathdown County Council,REFUSE PERMISSION,1639
+Fingal County Council,Refuse Permission                                 ,524
+Dublin City Council,REFUSE PERMISSION,495
+South Dublin County Council,REFUSE PERMISSION & REFUSE OUTLINE PERM.                                        ,1
+Carlow County Council,REFUSED,42
+Cavan County Council,REFUSED,58
+Cork City Council,REFUSED,127
+Kerry County Council,REFUSED,251
+Kilkenny County Council,REFUSED,95
+Leitrim County Council,REFUSED,16
+Sligo County Council,REFUSED,45
+Westmeath County Council,REFUSED,65
+Wexford County Council,Refused,238
+Wicklow County Council,REFUSED,290
+Fingal County Council,To Amend Condition(s)                             ,59
+Dun Laoghaire Rathdown County Council,TO ATTACH CON(S) & REMOVE CON(S),22
+Fingal County Council,To Attach Condition(s)                            ,34
+South Dublin County Council,TO ATTACH CONDITION(S)                                                          ,50
+Cork City Council,UNCONDITIONAL,1
+Clare County Council,REFUSED,154
+Donegal County Council,REFUSED,181
+Galway County Council,REFUSED,241
+Louth County Council,REFUSED,174
+South Dublin County Council,REMOVE CONDITION(S) & AMEND CONDITION(S)                                        ,19
+Dun Laoghaire Rathdown County Council,THE APPEAL HAS BEEN WITHDRAWN,31
+South Dublin County Council,TO AMEND CONDITION(S)                                                           ,81
+Fingal County Council,To Remove Condition(s)                            ,65
+South Dublin County Council,TO REMOVE CONDITION(S)                                                          ,83
+Kildare County Council,WITHDRAWN,69
+Kilkenny County Council,WITHDRAWN,21
+Laois County Council,WITHDRAWN,13
+Limerick County Council,WITHDRAWN,17
+Louth County Council,WITHDRAWN,25
+Meath County Council,WITHDRAWN,33
+South Dublin County Council,REMOVE CONDITION (S) & ATTACH CONDITION (S)                                     ,1
+Dublin City Council,SPLIT DECISION,65
+Dun Laoghaire Rathdown County Council,SPLIT DECISION,3
+Dun Laoghaire Rathdown County Council,TO AMEND CONDITION(S),51
+Dun Laoghaire Rathdown County Council,TO ATTACH CONDITION(S),48
+Dun Laoghaire Rathdown County Council,TO REMOVE CONDITION(S),71
+Roscommon County Council,UNCONDITIONAL,1
+Tipperary County Council,UNCONDITIONAL,1
+Dun Laoghaire Rathdown County Council,WITHDRAWAL OF APPLICATION ON APPEAL,53
+Carlow County Council,WITHDRAWN,7
+Cork City Council,WITHDRAWN,49
+Galway City Council,WITHDRAWN,20
+Tipperary County Council,WITHDRAWN,15
+Waterford City and County Council,WITHDRAWN,21
+Wicklow County Council,WITHDRAWN,44
+Dun Laoghaire Rathdown County Council,WITHDRAWAL OF APPEAL,174
+Cavan County Council,WITHDRAWN,7
+Donegal County Council,WITHDRAWN,20
+Kerry County Council,WITHDRAWN,23
+Leitrim County Council,WITHDRAWN,1
+Longford County Council,WITHDRAWN,6
+Monaghan County Council,WITHDRAWN,6
+Offaly County Council,WITHDRAWN,7
+Roscommon County Council,WITHDRAWN,10
+Sligo County Council,WITHDRAWN,6
+Westmeath County Council,WITHDRAWN,16
+Fingal County Council,Refuse Outline Permission                         ,3
+Dublin City Council,REFUSE RETENTION PERMISSION,73
+Kildare County Council,REFUSED,247
+Laois County Council,REFUSED,56
+Limerick County Council,REFUSED,187
+Meath County Council,REFUSED,201
+Dun Laoghaire Rathdown County Council,REMOVE CONDITION(S) & AMEND CONDITION(S),35
+Fingal County Council,Remove Condition(s) & Amend Condition(s)          ,15
+Dublin City Council,REMOVE CONDITIONS,119
+Fingal County Council,S37(5) for the same development                   ,1
+Clare County Council,WITHDRAWN,12
+Galway County Council,WITHDRAWN,29
+Mayo County Council,WITHDRAWN,19

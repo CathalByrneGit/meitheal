@@ -1,0 +1,33 @@
+﻿ObjectID,Planning.Authority,Dwellings_rec,CommercialBuildings_rec,BuildingsforAgriculture_rec,IndustrialBuildings_rec,GovHealthandEducation_rec,OtherBuildingsforSocialUse_rec,CivilEngineering_rec,OtherFunctionalCategories_rec,all_valid_received,Invalid,Dwellings_ref,CommercialBuildings_ref,BuildingsforAgriculture_ref,IndustrialBuildings_ref,GovHealthandEducation_ref,OtherBuildingsforSocialUse_ref,CivilEngineering_ref,OtherFunctionalCategories_ref,all_refused,decided_8_weeks,deferred
+1,Carlow County Council,159,15,28,19,13,10,7,0,251,117,12,1,1,3,0,0,0,0,17,151,203
+2,Cavan County Council,342,31,66,20,23,23,2,0,507,130,21,4,1,0,2,1,0,0,29,341,278
+3,Clare County Council,728,47,58,16,10,15,12,3,889,66,36,2,3,0,0,0,5,0,46,686,328
+4,Cork City Council,529,75,2,21,23,18,0,10,678,213,32,6,0,0,2,2,0,0,42,443,282
+5,Cork County Council,1527,109,248,60,46,72,3,52,2117,679,134,8,15,7,0,3,1,3,171,971,1247
+6,Donegal County Council,845,51,126,16,9,42,0,0,1089,376,62,5,5,2,3,7,0,0,84,1349,624
+7,Dublin City Council,1776,425,1,4,86,30,0,60,2382,1273,176,59,0,0,6,1,0,11,253,1681,557
+8,Dun Laoghaire Rathdown County Council,976,71,1,5,28,5,0,146,1232,206,100,0,0,0,3,0,0,17,120,1032,197
+9,Fingal County Council,1070,183,13,57,40,42,4,29,1438,375,190,32,0,2,4,5,1,2,236,1166,213
+10,Galway City Council,126,38,0,5,14,6,8,30,227,73,20,6,0,0,2,1,1,0,30,233,88
+11,Galway County Council,1043,60,131,14,1,18,1,0,1268,345,94,9,6,3,0,1,0,0,113,1154,586
+12,Kerry County Council,785,100,121,9,31,35,2,11,1094,209,85,23,2,2,0,4,0,3,119,620,626
+13,Kildare County Council,690,381,0,0,0,0,0,0,1071,509,163,72,0,0,0,0,0,0,235,576,561
+14,Kilkenny County Council,623,94,116,37,26,198,0,0,1094,79,39,5,0,3,0,21,0,0,68,428,440
+15,Laois County Council,397,22,51,3,8,110,0,0,591,359,26,1,1,1,0,3,0,0,32,356,247
+16,Leitrim County Council,131,15,15,4,4,4,0,0,173,93,2,2,0,0,0,0,0,0,4,135,98
+17,Limerick County Council,1289,83,129,28,44,269,0,0,1842,495,208,7,7,8,2,36,0,0,268,632,615
+18,Longford County Council,108,10,30,4,4,2,0,49,207,99,21,0,0,0,0,1,0,4,26,147,118
+19,Louth County Council,405,36,20,33,23,38,0,0,555,111,58,2,1,4,1,2,0,0,68,468,347
+20,Mayo County Council,,,,,,,,,0,,,,,,,,,,0,,
+21,Meath County Council,2083,45,71,41,14,54,0,0,2308,316,244,3,13,1,1,1,0,0,263,703,560
+22,Monaghan County Council,202,4,44,7,2,15,0,0,274,115,12,0,1,0,0,2,0,0,15,165,376
+23,Offaly County Council,276,4,32,19,11,20,0,13,375,325,25,2,0,0,0,1,0,0,28,214,261
+24,Roscommon County Council,147,22,53,11,11,12,5,156,417,134,31,4,1,0,2,4,1,12,55,189,323
+25,Sligo County Council,260,5,22,6,0,16,33,70,412,93,18,1,0,0,0,0,0,0,19,319,125
+26,South Dublin County Council,690,28,3,70,14,17,22,91,935,113,27,2,1,0,1,0,0,4,35,602,268
+27,Tipperary County Council,557,40,146,10,20,19,,48,840,306,18,1,0,0,3,0,0,0,22,655,510
+28,Waterford City and County Council,320,42,52,2,9,29,16,18,488,332,45,5,1,0,2,4,5,1,63,413,331
+29,Westmeath County Council,280,33,33,6,3,7,0,0,362,140,37,7,2,2,0,1,0,0,49,266,256
+30,Wexford County Council,519,37,81,28,19,11,74,333,1102,343,98,6,3,5,0,1,6,42,161,800,518
+31,Wicklow County Council,702,39,29,0,3,0,14,5,792,284,58,14,4,1,0,1,5,32,115,531,510
+32,Ireland,19585,2145,1722,555,539,1137,203,1124,27010,8191,2080,288,67,41,34,103,25,131,2769,17426,11693

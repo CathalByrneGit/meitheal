@@ -1,0 +1,141 @@
+{
+ "note": "Canonical names are those used in the Department's published planning returns and in NPAD. Aliases are official long forms; matching also ignores case, punctuation and fadas and tolerates up to two OCR errors.",
+ "entities": [
+  {
+   "name": "Carlow County Council",
+   "aliases": []
+  },
+  {
+   "name": "Cavan County Council",
+   "aliases": []
+  },
+  {
+   "name": "Clare County Council",
+   "aliases": []
+  },
+  {
+   "name": "Cork City Council",
+   "aliases": []
+  },
+  {
+   "name": "Cork County Council",
+   "aliases": []
+  },
+  {
+   "name": "Donegal County Council",
+   "aliases": []
+  },
+  {
+   "name": "Dublin City Council",
+   "aliases": []
+  },
+  {
+   "name": "Dun Laoghaire Rathdown County Council",
+   "aliases": [
+    "Dún Laoghaire-Rathdown County Council"
+   ]
+  },
+  {
+   "name": "Fingal County Council",
+   "aliases": []
+  },
+  {
+   "name": "Galway City Council",
+   "aliases": []
+  },
+  {
+   "name": "Galway County Council",
+   "aliases": []
+  },
+  {
+   "name": "Kerry County Council",
+   "aliases": []
+  },
+  {
+   "name": "Kildare County Council",
+   "aliases": []
+  },
+  {
+   "name": "Kilkenny County Council",
+   "aliases": []
+  },
+  {
+   "name": "Laois County Council",
+   "aliases": []
+  },
+  {
+   "name": "Leitrim County Council",
+   "aliases": []
+  },
+  {
+   "name": "Limerick County Council",
+   "aliases": [
+    "Limerick City and County Council"
+   ]
+  },
+  {
+   "name": "Longford County Council",
+   "aliases": []
+  },
+  {
+   "name": "Louth County Council",
+   "aliases": []
+  },
+  {
+   "name": "Mayo County Council",
+   "aliases": []
+  },
+  {
+   "name": "Meath County Council",
+   "aliases": []
+  },
+  {
+   "name": "Monaghan County Council",
+   "aliases": []
+  },
+  {
+   "name": "Offaly County Council",
+   "aliases": []
+  },
+  {
+   "name": "Roscommon County Council",
+   "aliases": []
+  },
+  {
+   "name": "Sligo County Council",
+   "aliases": []
+  },
+  {
+   "name": "South Dublin County Council",
+   "aliases": []
+  },
+  {
+   "name": "Tipperary County Council",
+   "aliases": []
+  },
+  {
+   "name": "Waterford City and County Council",
+   "aliases": []
+  },
+  {
+   "name": "Westmeath County Council",
+   "aliases": []
+  },
+  {
+   "name": "Wexford County Council",
+   "aliases": []
+  },
+  {
+   "name": "Wicklow County Council",
+   "aliases": []
+  }
+ ],
+ "total": {
+  "name": "Ireland",
+  "aliases": [
+   "Total",
+   "Ireland Total",
+   "State"
+  ]
+ }
+}

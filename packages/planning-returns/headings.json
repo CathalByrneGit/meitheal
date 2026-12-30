@@ -1,0 +1,36 @@
+{
+  "field": "ReturnColumn",
+  "description": "Column headings of a planning-applications return (Department/CSO style), mapped to canonical columns. The received/refused measure is decided separately: from 'rec'/'ref' in the heading, else by order of appearance.",
+  "codes": [
+    {"code": "authority", "description": "Planning authority name."},
+    {"code": "dwellings", "description": "Applications for dwellings."},
+    {"code": "commercial_buildings", "description": "Applications for commercial buildings."},
+    {"code": "agricultural_buildings", "description": "Applications for buildings for agriculture."},
+    {"code": "industrial_buildings", "description": "Applications for industrial buildings."},
+    {"code": "govt_health_education", "description": "Government, health and education buildings."},
+    {"code": "other_social_use", "description": "Other buildings for social use."},
+    {"code": "civil_engineering", "description": "Civil engineering."},
+    {"code": "other_categories", "description": "Other functional categories."},
+    {"code": "all_valid_received", "description": "All valid applications received (sum of the categories)."},
+    {"code": "invalid", "description": "Invalid applications received."},
+    {"code": "all_refused", "description": "All applications refused (sum of the refused categories)."},
+    {"code": "decided_8_weeks", "description": "Decisions issued within the eight-week period."},
+    {"code": "deferred", "description": "Applications deferred."}
+  ],
+  "rules": [
+    {"id": "authority", "pattern": "^(PLANNING AUTHORITY|LOCAL AUTHORITY|AUTHORITY|COUNCIL|PLANNING AUTH)$", "code": "authority"},
+    {"id": "all_valid", "pattern": "ALL VALID|TOTAL VALID|VALID (APPLICATIONS )?RECEIVED", "code": "all_valid_received"},
+    {"id": "all_refused", "pattern": "ALL REFUSED|TOTAL REFUSED|TOTAL REFUSALS|^REFUSED$", "code": "all_refused"},
+    {"id": "invalid", "pattern": "^INVALID", "code": "invalid"},
+    {"id": "eight_weeks", "pattern": "8 WEEKS|EIGHT WEEKS|8 WEEK", "code": "decided_8_weeks"},
+    {"id": "deferred", "pattern": "DEFER", "code": "deferred"},
+    {"id": "dwellings", "pattern": "DWELLING", "code": "dwellings"},
+    {"id": "commercial", "pattern": "COMMERCIAL", "code": "commercial_buildings"},
+    {"id": "agriculture", "pattern": "AGRICULT", "code": "agricultural_buildings"},
+    {"id": "industrial", "pattern": "INDUSTRIAL", "code": "industrial_buildings"},
+    {"id": "gov_health_edu", "pattern": "GOV|HEALTH|EDUCATION", "code": "govt_health_education"},
+    {"id": "social", "pattern": "SOCIAL", "code": "other_social_use"},
+    {"id": "civil", "pattern": "CIVIL", "code": "civil_engineering"},
+    {"id": "other", "pattern": "^OTHER", "code": "other_categories"}
+  ]
+}

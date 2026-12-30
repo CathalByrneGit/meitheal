@@ -1,0 +1,30 @@
+{
+  "field": "Decision",
+  "description": "Outcome of the planning authority's decision on an application.",
+  "codes": [
+    {"code": "NONE", "description": "Blank or N/A. Mixes 'not decided yet' and 'not recorded'; NPAD cannot separate them."},
+    {"code": "GRANTED", "description": "Granted, conditions not stated."},
+    {"code": "GRANTED_CONDITIONAL", "description": "Granted subject to conditions. A bare 'CONDITIONAL' is read as this (inferred)."},
+    {"code": "GRANTED_UNCONDITIONAL", "description": "Granted without conditions."},
+    {"code": "REFUSED", "description": "Permission refused."},
+    {"code": "SPLIT", "description": "Part granted, part refused (including permission/retention splits)."},
+    {"code": "INVALID", "description": "Application declared invalid."},
+    {"code": "WITHDRAWN", "description": "Withdrawn or deemed withdrawn."},
+    {"code": "FI_REQUESTED", "description": "Further information requested."},
+    {"code": "EXEMPT", "description": "Section 5 declaration: development is exempt."},
+    {"code": "NOT_EXEMPT", "description": "Section 5 declaration: development is not exempt."}
+  ],
+  "rules": [
+    {"id": "blank", "pattern": "^(|N/A|NA|NONE|NULL)$", "code": "NONE"},
+    {"id": "split", "pattern": "SPLIT|(GRANT|GRANTED).*(REFUS)|(REFUS).*(GRANT)", "code": "SPLIT"},
+    {"id": "invalid", "pattern": "INVALID|INVALIDATE|DECLARED INVA", "code": "INVALID"},
+    {"id": "withdrawn", "pattern": "WITHDRAW", "code": "WITHDRAWN"},
+    {"id": "not_exempt", "pattern": "NOT EXEMPT", "code": "NOT_EXEMPT"},
+    {"id": "exempt", "pattern": "EXEMPT", "code": "EXEMPT"},
+    {"id": "fi_request", "pattern": "REQUEST.*(ADDITIONAL|INFO|A\\.?I)|^ADDITIONAL INFORMATION|^FURTHER INFORMATION", "code": "FI_REQUESTED"},
+    {"id": "refused", "pattern": "REFUS", "code": "REFUSED"},
+    {"id": "grant_uncond", "pattern": "UNCONDITIONAL", "code": "GRANTED_UNCONDITIONAL"},
+    {"id": "grant_cond", "pattern": "CONDITION", "code": "GRANTED_CONDITIONAL"},
+    {"id": "granted", "pattern": "GRANT|APPROV", "code": "GRANTED"}
+  ]
+}

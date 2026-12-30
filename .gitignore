@@ -1,0 +1,6 @@
+# built binary
+/meitheal
+# local scratch
+*.test
+# third-party documents kept locally; licence not confirmed
+/data/My downloads/

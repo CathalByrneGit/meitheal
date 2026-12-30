@@ -1,0 +1,28 @@
+{
+  "field": "ApplicationStatus",
+  "description": "Where an application is in its lifecycle. Local labels are workflow steps; canonical codes are coarse stages.",
+  "codes": [
+    {"code": "NONE", "description": "Blank or N/A."},
+    {"code": "PRE_VALIDATION", "description": "Received but not yet validated or registered, including incomplete applications."},
+    {"code": "INVALID", "description": "Declared invalid."},
+    {"code": "FURTHER_INFORMATION", "description": "Further/additional information requested or awaited."},
+    {"code": "IN_ASSESSMENT", "description": "Valid and being assessed by the planning authority."},
+    {"code": "DECIDED", "description": "A decision has been made or issued."},
+    {"code": "APPEALED", "description": "Under appeal to the appeals body (ABP/ACP)."},
+    {"code": "APPEAL_DECIDED", "description": "Appeal decided."},
+    {"code": "FINALISED", "description": "Closed after decision (includes 'APPLICATION FINALISED' and 'FINAL GRANT')."},
+    {"code": "WITHDRAWN", "description": "Withdrawn or deemed withdrawn."}
+  ],
+  "rules": [
+    {"id": "blank", "pattern": "^(|N/A|NA)$", "code": "NONE"},
+    {"id": "withdrawn", "pattern": "WITHDRAW", "code": "WITHDRAWN"},
+    {"id": "appeal_done", "pattern": "APPEAL(S)? DECIDED|APPEAL.*CASE CLOSED", "code": "APPEAL_DECIDED"},
+    {"id": "appealed", "pattern": "APPEAL|PLANNER.?S? (RPT|REPORT) TO (ABP|ACP)|REPORT SENT TO ABP", "code": "APPEALED"},
+    {"id": "invalid", "pattern": "INVALID", "code": "INVALID"},
+    {"id": "fi", "pattern": "F\\.?I\\.?(\\b|$)|FURTHER INFORMATION|ADDITIONAL INFORMATION|^AI |\\bA\\.I\\.|CLARIFICATION", "code": "FURTHER_INFORMATION"},
+    {"id": "prevalid", "pattern": "PRE[-_ ]?(VALID|REG)|AWAITING.*VALIDATION|^VALIDATION|UNREGISTERED|NEW APPLICATION|INCOMPLETE|PUBLICATION REQUIRED", "code": "PRE_VALIDATION"},
+    {"id": "finalised", "pattern": "FINALISED|FINAL GRANT|APPLICATION CLOSED|CASE CLOSED", "code": "FINALISED"},
+    {"id": "decided", "pattern": "DECISION|MANAGERS ORDER|GRANT (DOCUMENTATION|SIGN)", "code": "DECIDED"},
+    {"id": "assessment", "pattern": "ASSESSMENT|RECOMMEND|OFFICER|PLANNER|REGISTERED|^VALID$|REFERRAL|REVIEW", "code": "IN_ASSESSMENT"}
+  ]
+}

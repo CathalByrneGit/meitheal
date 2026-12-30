@@ -1,0 +1,75 @@
+{
+ "name": "planning-returns",
+ "version": "0.1.0",
+ "description": "Planning-applications return by planning authority (the Department of Housing, Local Government and Heritage / CSO return). Draft: rules are those the published 2025 table satisfies.",
+ "kind": "table-return",
+ "entities": "entities.json",
+ "headings": "headings.json",
+ "entityColumn": "authority",
+ "measures": [
+  {
+   "name": "received",
+   "pattern": "\\bREC\\b|RECEIV"
+  },
+  {
+   "name": "refused",
+   "pattern": "\\bREF\\b|REFUS"
+  }
+ ],
+ "repeating": [
+  "dwellings",
+  "commercial_buildings",
+  "agricultural_buildings",
+  "industrial_buildings",
+  "govt_health_education",
+  "other_social_use",
+  "civil_engineering",
+  "other_categories"
+ ],
+ "constraints": [
+  {
+   "id": "non-negative",
+   "type": "nonNegative",
+   "severity": "error",
+   "description": "Counts are not negative."
+  },
+  {
+   "id": "received-sum",
+   "type": "sumEquals",
+   "severity": "error",
+   "parts": [
+    "received.*"
+   ],
+   "total": "all_valid_received",
+   "description": "The received categories add up to all valid applications received. Holds for all 32 rows of the 2025 table."
+  },
+  {
+   "id": "refused-sum",
+   "type": "sumEquals",
+   "severity": "error",
+   "parts": [
+    "refused.*"
+   ],
+   "total": "all_refused",
+   "description": "The refused categories add up to all refused. Holds for all 32 rows of the 2025 table."
+  },
+  {
+   "id": "refused-le-received",
+   "type": "lessOrEqual",
+   "severity": "warning",
+   "a": "all_refused",
+   "b": "all_valid_received",
+   "description": "Refusals should not exceed valid applications received. Holds in the 2025 table, but refusals can relate to earlier receipts, so this is only a warning."
+  }
+ ],
+ "notChecked": [
+  {
+   "id": "national-total-equals-sum",
+   "reason": "In the published 2025 table the national row differs from the sum of the authority rows in 6 of 21 columns (Invalid, four refused categories, all_refused), so a check would flag the source's own discrepancies."
+  },
+  {
+   "id": "decided-8-weeks-le-received",
+   "reason": "Decisions within eight weeks exceed valid applications received for Donegal and Galway City in the 2025 table; they can relate to earlier receipts."
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CathalByrneGit/meitheal/planning-application.schema.json",
+  "title": "Irish planning application",
+  "description": "Version 0.1.0. Canonical record for a planning application, with controlled vocabularies. Draft, not reviewed by a planner.",
+  "type": "object",
+  "required": [
+    "application_id",
+    "planning_authority",
+    "application_number"
+  ],
+  "properties": {
+    "application_id": {
+      "type": "string",
+      "description": "Stable id: authority slug, '/', application number without spaces, upper case."
+    },
+    "planning_authority": {
+      "type": "string",
+      "description": "Planning authority name."
+    },
+    "application_number": {
+      "type": "string",
+      "description": "Application number, unique within the authority."
+    },
+    "development_description": {
+      "type": "string",
+      "description": "Description of the proposed development."
+    },
+    "development_address": {
+      "type": "string",
+      "description": "Site address."
+    },
+    "development_postcode": {
+      "type": "string",
+      "description": "Eircode or postcode of the site."
+    },
+    "itm_easting": {
+      "type": "number",
+      "description": "Irish Transverse Mercator easting (EPSG:2157), metres.",
+      "minimum": 0
+    },
+    "itm_northing": {
+      "type": "number",
+      "description": "Irish Transverse Mercator northing (EPSG:2157), metres.",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle stage. PRE_VALIDATION: Received but not yet validated or registered, including incomplete applications. INVALID: Declared invalid. FURTHER_INFORMATION: Further/additional information requested or awaited. IN_ASSESSMENT: Valid and being assessed by the planning authority. DECIDED: A decision has been made or issued. APPEALED: Under appeal to the appeals body (ABP/ACP). APPEAL_DECIDED: Appeal decided. FINALISED: Closed after decision (includes 'APPLICATION FINALISED' and 'FINAL GRANT'). WITHDRAWN: Withdrawn or deemed withdrawn.",
+      "enum": [
+        "PRE_VALIDATION",
+        "INVALID",
+        "FURTHER_INFORMATION",
+        "IN_ASSESSMENT",
+        "DECIDED",
+        "APPEALED",
+        "APPEAL_DECIDED",
+        "FINALISED",
+        "WITHDRAWN"
+      ]
+    },
+    "status_raw": {
+      "type": "string",
+      "description": "The authority's original label, kept for audit."
+    },
+    "application_type": {
+      "type": "string",
+      "description": "Kind of application. PERMISSION: Ordinary permission. RETENTION: Retention permission. PERMISSION_AND_RETENTION: Combined permission and retention. OUTLINE_PERMISSION: Outline permission. PERMISSION_CONSEQUENT: Permission consequent on / following an outline permission. EXTENSION_OF_DURATION: Extension (or further extension) of the duration of a permission. APPROVAL: Approval. EXEMPTION_OR_SECTION5: Section 5 declaration, certificate of exemption, or s.179A exemption. LOCAL_AUTHORITY_DEV_PART8: Local authority own development (Part 8) and public-consultation procedures. STRATEGIC_DEV_ZONE: Strategic Development Zone application. LARGE_SCALE_HOUSING_OR_RED: SHD, LRD or RED III applications. COMPLIANCE: Compliance with conditions.",
+      "enum": [
+        "PERMISSION",
+        "RETENTION",
+        "PERMISSION_AND_RETENTION",
+        "OUTLINE_PERMISSION",
+        "PERMISSION_CONSEQUENT",
+        "EXTENSION_OF_DURATION",
+        "APPROVAL",
+        "EXEMPTION_OR_SECTION5",
+        "LOCAL_AUTHORITY_DEV_PART8",
+        "STRATEGIC_DEV_ZONE",
+        "LARGE_SCALE_HOUSING_OR_RED",
+        "COMPLIANCE"
+      ]
+    },
+    "application_type_raw": {
+      "type": "string",
+      "description": "The authority's original label, kept for audit."
+    },
+    "decision": {
+      "type": "string",
+      "description": "Decision outcome. GRANTED: Granted, conditions not stated. GRANTED_CONDITIONAL: Granted subject to conditions. A bare 'CONDITIONAL' is read as this (inferred). GRANTED_UNCONDITIONAL: Granted without conditions. REFUSED: Permission refused. SPLIT: Part granted, part refused (including permission/retention splits). INVALID: Application declared invalid. WITHDRAWN: Withdrawn or deemed withdrawn. FI_REQUESTED: Further information requested. EXEMPT: Section 5 declaration: development is exempt. NOT_EXEMPT: Section 5 declaration: development is not exempt.",
+      "enum": [
+        "GRANTED",
+        "GRANTED_CONDITIONAL",
+        "GRANTED_UNCONDITIONAL",
+        "REFUSED",
+        "SPLIT",
+        "INVALID",
+        "WITHDRAWN",
+        "FI_REQUESTED",
+        "EXEMPT",
+        "NOT_EXEMPT"
+      ]
+    },
+    "decision_raw": {
+      "type": "string",
+      "description": "The authority's original label, kept for audit."
+    },
+    "land_use_code": {
+      "type": "string",
+      "description": "Land use code as recorded."
+    },
+    "site_area": {
+      "type": "number",
+      "description": "Site area. Unit is not documented in NPAD.",
+      "minimum": 0
+    },
+    "num_residential_units": {
+      "type": "integer",
+      "description": "Number of residential units.",
+      "minimum": 0
+    },
+    "one_off_house": {
+      "type": "string",
+      "description": "One-off house flag as recorded."
+    },
+    "floor_area": {
+      "type": "number",
+      "description": "Floor area. Unit is not documented in NPAD.",
+      "minimum": 0
+    },
+    "received_date": {
+      "type": "string",
+      "description": "Date the application was received.",
+      "format": "date"
+    },
+    "withdrawn_date": {
+      "type": "string",
+      "description": "Date the application was withdrawn.",
+      "format": "date"
+    },
+    "decision_date": {
+      "type": "string",
+      "description": "Date of the decision.",
+      "format": "date"
+    },
+    "decision_due_date": {
+      "type": "string",
+      "description": "Statutory decision due date.",
+      "format": "date"
+    },
+    "grant_date": {
+      "type": "string",
+      "description": "Date permission was granted.",
+      "format": "date"
+    },
+    "expiry_date": {
+      "type": "string",
+      "description": "Date the permission expires.",
+      "format": "date"
+    },
+    "fi_request_date": {
+      "type": "string",
+      "description": "Date further information was requested.",
+      "format": "date"
+    },
+    "fi_received_date": {
+      "type": "string",
+      "description": "Date further information was received.",
+      "format": "date"
+    },
+    "appeal": {
+      "type": "object",
+      "description": "Appeal to the appeals body.",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "Appeal reference."
+        },
+        "status": {
+          "type": "string",
+          "description": "Appeal status as recorded."
+        },
+        "decision": {
+          "type": "string",
+          "description": "Appeal decision as recorded."
+        },
+        "submitted_date": {
+          "type": "string",
+          "description": "Date the appeal was lodged.",
+          "format": "date"
+        },
+        "decision_date": {
+          "type": "string",
+          "description": "Date the appeal was decided.",
+          "format": "date"
+        }
+      }
+    },
+    "applicant": {
+      "type": "object",
+      "description": "Applicant details. Personal data: every field below is flagged x-personal-data.",
+      "properties": {
+        "forename": {
+          "type": "string",
+          "description": "Applicant forename."
+        },
+        "surname": {
+          "type": "string",
+          "description": "Applicant surname."
+        },
+        "address": {
+          "type": "string",
+          "description": "Applicant address."
+        }
+      }
+    },
+    "details_url": {
+      "type": "string",
+      "description": "Link to the application on the authority's site.",
+      "format": "uri"
+    },
+    "source": {
+      "type": "string",
+      "description": "Where this record came from."
+    },
+    "source_etl_date": {
+      "type": "string",
+      "description": "Date the source system last loaded this record.",
+      "format": "date"
+    }
+  }
+}
