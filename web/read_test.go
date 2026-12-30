@@ -176,3 +176,40 @@ func TestReadTooLarge(t *testing.T) {
 		t.Fatalf("%d", w.Code)
 	}
 }
+
+// For a page with no table ocrkit does not run out of tables: every -table N
+// gives the same page of text lines. That is not a table.
+func TestReadOCRLineFallbackIsNotATable(t *testing.T) {
+	bin, args := fakeOCR(t, "printf 'page,line,text,confidence,x0,y0,x1,y1\\n1,1,Dear Sir,0.99,1,2,3,4\\n1,2,Regards,0.98,1,2,3,4\\n'\n")
+	w := upload(t, testHandler(t, bin), "letter.png", pngBytes())
+	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "no table") {
+		t.Fatalf("want 422 no table, got %d %s", w.Code, w.Body.String())
+	}
+	if n := countLines(t, args); n != 1 {
+		t.Fatalf("ocrkit should be run once, ran %d times", n)
+	}
+}
+
+// An ocrkit that never says "out of range" must not give the same table again and again.
+func TestReadOCRStopsAtARepeatedTable(t *testing.T) {
+	bin, args := fakeOCR(t, "printf 'Planning Authority,Dwellings\\nCarlow,159\\n'\n")
+	w := upload(t, testHandler(t, bin), "scan.png", pngBytes())
+	if w.Code != http.StatusOK {
+		t.Fatalf("got %d %s", w.Code, w.Body.String())
+	}
+	if got := len(decode(t, w).Tables); got != 1 {
+		t.Fatalf("want 1 table, got %d", got)
+	}
+	if n := countLines(t, args); n != 2 {
+		t.Fatalf("want 2 ocrkit runs (the table, then the repeat), got %d", n)
+	}
+}
+
+func countLines(t *testing.T, path string) int {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(strings.Split(strings.TrimSpace(string(b)), "\n"))
+}

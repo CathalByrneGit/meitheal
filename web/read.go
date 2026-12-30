@@ -164,9 +164,53 @@ func runOCR(ctx context.Context, bin string, data []byte, ext string) ([][][]str
 		if err != nil {
 			return nil, &httpError{http.StatusBadGateway, "ocrkit returned something that is not a table: " + err.Error()}
 		}
+		// Where a page has no table, ocrkit gives its lines of text, and gives the
+		// same lines for every -table N instead of running out. Lines of text are
+		// not a table, and a table that repeats the last one means there are no more.
+		if isLineText(rows) {
+			if len(tables) == 0 {
+				return nil, &httpError{http.StatusUnprocessableEntity, "no table found in the scan: it looks like a plain document, not a table"}
+			}
+			break
+		}
+		if len(tables) > 0 && sameRows(rows, tables[len(tables)-1]) {
+			break
+		}
 		tables = append(tables, rows)
 	}
 	return tables, nil
+}
+
+// isLineText reports whether rows are ocrkit's line-by-line text output
+// (page, line, text, confidence, ...) rather than a table.
+func isLineText(rows [][]string) bool {
+	if len(rows) == 0 || len(rows[0]) < 4 {
+		return false
+	}
+	want := []string{"page", "line", "text", "confidence"}
+	for i, w := range want {
+		if strings.ToLower(strings.TrimSpace(rows[0][i])) != w {
+			return false
+		}
+	}
+	return true
+}
+
+func sameRows(a, b [][]string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if len(a[i]) != len(b[i]) {
+			return false
+		}
+		for j := range a[i] {
+			if a[i][j] != b[i][j] {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func runOnce(ctx context.Context, bin, path string, n int) (stdout []byte, stderr string, err error) {

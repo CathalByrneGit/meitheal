@@ -145,6 +145,7 @@ The server is reachable only from the same computer, and refuses requests that c
 - Columns cannot be added or removed; they come from the package. Fix a heading, or map it, instead.
 - Edits are undone one at a time up to 200 steps.
 - Reading a scan costs one extra ocrkit run (about a second) to find out that there are no more tables.
+- A page with no table gives "no table found: it looks like a plain document", because ocrkit then returns lines of text, which are not a table. A picture with no table in it (a photo, say) can still produce an invented grid; the check then reports "no header row" and nothing can be exported from it.
 
 ---
 
