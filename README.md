@@ -22,6 +22,7 @@ Nothing is changed silently. Rules come from real, known-good data, and checks t
 ## Use
 
     go build -o meitheal ./cmd/meitheal
+    ./meitheal serve                                              # the web app on http://127.0.0.1:8080
     ./meitheal package show                                      # what the built-in package checks, and what it does not
     ./meitheal returns -in table.csv -period 2025 > out.jsonl     # a return table -> checked records
     ./meitheal returns -pkg ./my-package -in table.csv            # any package
@@ -49,6 +50,7 @@ A package is three JSON files: `manifest.json` (measures, constraints, fuzzy set
 | `returns/` | The table engine, generic over a package |
 | `vocab/` | Controlled vocabularies: canonical codes and ordered rules mapping raw labels |
 | `model/`, `npad/`, `drift/` | Irish planning: canonical `Application`, NPAD client, drift analysis |
+| `web/` | `meitheal serve`: the local web app (JSON API in Go; Svelte 5 + kit-ui UI in `web/ui`, built output committed in `web/static`) |
 | `testdata/` | 1,350 real NPAD records and the real 2025 returns table |
 | `docs/` | Documentation, starting at [docs/index.md](docs/index.md) |
 

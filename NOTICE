@@ -1,0 +1,21 @@
+meitheal
+Copyright (c) 2026 Cathal Byrne. Licensed under the MIT License (see LICENSE).
+
+Third-party code in the web UI
+
+The built web UI (web/static, produced from web/ui) bundles the following.
+The full licence texts are served with the UI as THIRD-PARTY-LICENSES.txt
+(source: web/ui/public/THIRD-PARTY-LICENSES.txt).
+
+- kit-ui (@kenn-io/kit-ui, pinned to commit 8429396258d56b4417bd33898546d5dbcbf78504),
+  Apache-2.0, https://github.com/kenn-io/kit-ui. Components, theme and fonts.
+- Svelte 5, MIT, https://github.com/sveltejs/svelte.
+- Lucide icons (@lucide/svelte), ISC, https://lucide.dev.
+- Fonts distributed with kit-ui (Inter, JetBrains Mono, Barlow, Arimo, Nunito,
+  Cabin, Figtree, Lora), SIL Open Font License 1.1.
+
+The Go program uses only the Go standard library.
+
+Data in testdata/ keeps its own licences: NPAD records CC-BY 4.0
+(data.gov.ie); the Department of Housing, Local Government and Heritage
+"Planning Applications 2025" table CC-BY-SA 4.0 (opendata.housing.gov.ie).

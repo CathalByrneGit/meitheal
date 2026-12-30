@@ -67,6 +67,10 @@ flowchart TD
 
 Details and rationale: [Package engine](package-engine.md).
 
+## The web app
+
+`meitheal serve` puts a browser interface on Pipeline 2. The server (`web.Handler`) is stateless: the browser sends the table as rows of text, and `POST /api/check` runs `returns.Parse` and returns the annotated result (`returns.Result` with `Headings` and `Rows`). Images and PDFs are first turned into tables by `ocrkit`. See [Web app](web-app.md).
+
 ## What re-runs when
 
 Nothing is cached; every command recomputes. This table says which outputs to regenerate after a change.
@@ -77,6 +81,7 @@ Nothing is cached; every command recomputes. This table says which outputs to re
 | A field in `model.Application` | `meitheal schema` and `meitheal schema -ocrkit`; bump `model.Version` |
 | A package's `manifest.json`, `headings.json` or `entities.json` | `meitheal package check <dir>`, then re-run `returns`; if it is the built-in planning package, rebuild the binary (files are embedded) |
 | New NPAD data | `meitheal fetch` then `meitheal drift` |
+| `web/ui/` (the browser interface) | `make ui`, then commit `web/static`; `go build` embeds the committed files |
 | `testdata/` records | `go test ./npad` checks the conversion still has 0 errors |
 
 ---

@@ -12,6 +12,7 @@
 | [Data sources](data-sources.md) | NPAD, the Department returns table, OCR input; schemas, licences and known quirks |
 | [Architecture overview](architecture-overview.md) | The two pipelines, step by step, and what re-runs when |
 | [Package engine](package-engine.md) | The hard part: heading mapping, number repair, inference from totals, and what is flagged |
+| [Web app](web-app.md) | `meitheal serve`: review a return in the browser, with screenshots, security model and limits |
 | [Interfaces](interfaces.md) | CLI commands, record and issue formats, package file format, exit codes |
 | [Developer guide](developer-guide.md) | Dependencies, build, tests, writing a package, troubleshooting, project tree |
 | [OCR model selection](ocr-model-selection.md) | Benchmark results behind the OCR model recommendations |
@@ -46,6 +47,7 @@ It lets a data provider check a return table against a JSON package of rules, wi
 
 ```bash
 go build -o meitheal ./cmd/meitheal
+./meitheal serve                                # the web app, on http://127.0.0.1:8080
 ./meitheal package show                       # what the planning package checks
 ./meitheal returns -in testdata/planning_returns_2025.csv -period 2025 > out.jsonl
 # 32 records, 0 errors, 0 warnings
