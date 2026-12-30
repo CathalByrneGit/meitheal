@@ -98,7 +98,7 @@ func TestHandlerNeedsPackagesWithUniqueIDs(t *testing.T) {
 
 func TestStaticIndexServed(t *testing.T) {
 	w := do(testHandler(t, ""), "GET", "/", "127.0.0.1:8080", "", "")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "meitheal") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `<div id="app"`) {
 		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 }
