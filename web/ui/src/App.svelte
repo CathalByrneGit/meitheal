@@ -3,6 +3,16 @@
   import { TopBar, ThemeToggle, Chip, SelectDropdown, initTheme } from "@kenn-io/kit-ui";
   import { getInfo, type Info } from "./api";
   import Review from "./Review.svelte";
+  import PackageView from "./PackageView.svelte";
+
+  const tabs = [
+    { id: "check", label: "Check" },
+    { id: "package", label: "Package" },
+  ];
+  let active = $state(location.hash.slice(1) === "package" ? "package" : "check");
+  $effect(() => {
+    history.replaceState(null, "", "#" + active);
+  });
 
   let info = $state<Info | null>(null);
   let error = $state("");
@@ -22,7 +32,7 @@
 </script>
 
 <div class="shell">
-  <TopBar tabs={[]} active="" ariaLabel="meitheal">
+  <TopBar {tabs} bind:active ariaLabel="meitheal sections">
     {#snippet left()}
       <span class="brand"><span aria-hidden="true">◆</span> meitheal</span>
     {/snippet}
@@ -38,6 +48,12 @@
     {/snippet}
   </TopBar>
   <main>
-    {#if error}<p role="alert">{error}</p>{:else}<Review {info} {packageId} {period} />{/if}
+    {#if error}
+      <p role="alert">{error}</p>
+    {:else}
+      <!-- Both views stay mounted, so switching tabs keeps the table and the edits. -->
+      <div hidden={active !== "check"}><Review {info} {packageId} {period} /></div>
+      <div hidden={active !== "package"}><PackageView {packageId} /></div>
+    {/if}
   </main>
 </div>

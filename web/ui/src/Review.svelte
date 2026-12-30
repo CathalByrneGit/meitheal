@@ -15,6 +15,8 @@
   let message = $state("");
   let note = $state("");
   let fileName = $state("");
+  let tables = $state.raw<string[][][]>([]);
+  let tableIndex = $state(0);
   let dirty = $state(false);
   let reading = $state(false);
   let selected = $state<{ row: number; col: number } | null>(null);
@@ -55,18 +57,16 @@
     try {
       const res = await read(file);
       // Open the first table the package can find a header in.
-      let chosen = res.tables[0].rows;
-      for (const t of res.tables) {
+      let first = 0;
+      for (let i = 0; i < res.tables.length; i++) {
         try {
-          await check({ package: packageId, rows: t.rows, period, pin: {} });
-          chosen = t.rows;
+          await check({ package: packageId, rows: res.tables[i].rows, period, pin: {} });
+          first = i;
           break;
         } catch { /* try the next table */ }
       }
-      rows = chosen;
-      pins = {};
-      dirty = false;
-      selected = null;
+      tables = res.tables.map((t) => t.rows);
+      showTable(first);
       fileName = file.name;
       note = res.note ?? "";
     } catch (e) {
@@ -74,6 +74,14 @@
     } finally {
       reading = false;
     }
+  }
+
+  function showTable(i: number) {
+    tableIndex = i;
+    rows = tables[i];
+    pins = {};
+    dirty = false;
+    selected = null;
   }
 
   function onPick() {
@@ -125,6 +133,14 @@
     <Button label="Open file…" tone="info" surface="solid" busy={reading} busyLabel="Reading…" onclick={() => fileInput.click()} />
     {#if fileName}<span class="muted">{fileName}</span>{/if}
     {#if note}<span class="muted">· {note}</span>{/if}
+    {#if tables.length > 1}
+      <span class="tables" role="group" aria-label="Tables found in the scan">
+        {#each tables as _, i}
+          <Button label="Table {i + 1}" size="sm" surface={i === tableIndex ? "solid" : "outline"} tone="info" onclick={() => showTable(i)} />
+        {/each}
+      </span>
+    {/if}
+    {#if info && !info.ocrkit}<span class="muted" title="Start with -ocrkit /path/to/ocrkit, or put ocrkit on PATH">· CSV only: ocrkit not found</span>{/if}
     <span class="spacer"></span>
     {#if result}
       <Chip tone={result.errors ? "danger" : "success"} uppercase={false}>{result.errors ? "✕" : "✓"} {result.errors} error{result.errors === 1 ? "" : "s"}</Chip>
@@ -181,6 +197,7 @@
 <style>
   .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
   .spacer { flex: 1; }
+  .tables { display: inline-flex; gap: 4px; }
   .alert { padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--accent-red); border-radius: 6px; background: color-mix(in srgb, var(--accent-red) 12%, transparent); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
   @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
