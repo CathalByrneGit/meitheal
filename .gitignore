@@ -4,3 +4,6 @@
 *.test
 # third-party documents kept locally; licence not confirmed
 /data/My downloads/
+
+# SDD workspace (scratch)
+/.superpowers/
