@@ -13,6 +13,7 @@
 | [Architecture overview](architecture-overview.md) | The two pipelines, step by step, and what re-runs when |
 | [Package engine](package-engine.md) | The hard part: heading mapping, number repair, inference from totals, and what is flagged |
 | [Web app](web-app.md) | `meitheal serve`: review a return in the browser, with screenshots, security model and limits |
+| [Browser version](browser-version.md) | The same app as a web page with nothing to install: what works, what does not, how to build and publish it |
 | [Interfaces](interfaces.md) | CLI commands, record and issue formats, package file format, exit codes |
 | [Developer guide](developer-guide.md) | Dependencies, build, tests, writing a package, troubleshooting, project tree |
 | [OCR model selection](ocr-model-selection.md) | Benchmark results behind the OCR model recommendations |

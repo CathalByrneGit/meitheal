@@ -19,6 +19,10 @@ A tool for data providers and receivers to get statistical returns right togethe
 
 Nothing is changed silently. Rules come from real, known-good data, and checks that real data breaks are recorded as deliberately not made.
 
+## Try it in a browser
+
+**<https://cathalbyrnegit.github.io/meitheal/>**: open the page, drop in a CSV, and get it checked. Nothing is installed and the file is not uploaded; the same Go code runs inside the page as WebAssembly. It reads CSV only (no scans or PDFs, and no Excel files: save those as CSV). See [docs/browser-version.md](docs/browser-version.md).
+
 ## Use
 
     go build -o meitheal ./cmd/meitheal

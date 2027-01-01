@@ -46,6 +46,7 @@ go build -o meitheal ./cmd/meitheal
 |---|---|
 | `make build` | Static binary to `bin/meitheal` |
 | `make test` | `go vet ./...` and `go test -race ./...` |
+| `make site` | The [browser version](browser-version.md) as static files in `site/` (not committed) |
 | `make ui` | `npm ci`, type-check, unit tests and build of `web/ui` into `web/static` (commit the result) |
 
 If your system Go is older than the module requires, point `GOROOT` at a newer one and set `GOTOOLCHAIN=local`.
@@ -129,11 +130,13 @@ meitheal/
 ├── pack/                  package loader, entity resolution, Jaro-Winkler heading matching
 ├── packages/              embed.go + planning-returns/ (manifest, headings, entities); README.md
 ├── returns/               table engine: header, numbers, repair, inference, constraints, schema, per-cell results
+├── cmd/meitheal-wasm/     the same API compiled to WebAssembly for the browser version
 ├── web/                   `serve`: JSON API (server.go, check.go, export.go, read.go) and the UI
+│   ├── wasm/              loader.js and worker.js: run the API in the page (browser version)
 │   ├── ui/                Svelte 5 + kit-ui source (npm); public/ holds the licence texts
 │   └── static/            committed build output, embedded in the binary
 ├── testdata/              real NPAD sample, canonical form, Department returns table
-├── tools/                 investigation scripts (OCR benchmarks, Python) and e2e/ (browser check, Node)
+├── tools/                 investigation scripts (OCR benchmarks, Python) e2e/ (browser check, Node) and pages/ (builds the browser version)
 ├── Makefile               build, test, ui
 ├── NOTICE                 third-party licences
 ├── data/                  fetched label counts; My downloads/ = parked raw-application PDFs

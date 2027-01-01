@@ -40,7 +40,11 @@ type readResponse struct {
 // extension and confirmed from the content; neither alone is trusted.
 func (s *server) read(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+(1<<20))
-	if err := r.ParseMultipartForm(8 << 20); err != nil {
+	inMemory := int64(8 << 20) // larger uploads spill to a temporary file
+	if s.cfg.Browser {
+		inMemory = maxUpload // there is no disk
+	}
+	if err := r.ParseMultipartForm(inMemory); err != nil {
 		var tooBig *http.MaxBytesError
 		if errors.As(err, &tooBig) {
 			fail(w, http.StatusRequestEntityTooLarge, "file too large (limit 64 MB)")
@@ -87,6 +91,10 @@ func (s *server) read(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusUnsupportedMediaType, "the file content is not an image or PDF")
 			return
 		}
+		if s.cfg.Browser {
+			fail(w, http.StatusNotImplemented, "photos, scans and PDFs cannot be read in the browser version: use a CSV file, or the installed version of meitheal with ocrkit")
+			return
+		}
 		if s.cfg.OCRKit == "" {
 			fail(w, http.StatusNotImplemented, "ocrkit was not found on PATH; use a CSV, or start with -ocrkit")
 			return
@@ -102,6 +110,10 @@ func (s *server) read(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, out)
 	default:
+		if s.cfg.Browser {
+			fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": the browser version reads .csv files. In Excel, use Save As and choose CSV UTF-8")
+			return
+		}
 		fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": use .csv, or an image or PDF")
 	}
 }

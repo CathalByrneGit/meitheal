@@ -1,7 +1,7 @@
 // Typed client for the meitheal JSON API. Field names match the Go structs.
 
 export interface PackageInfo { id: string; name: string; version: string; description: string }
-export interface Info { version: string; ocrkit: string; packages: PackageInfo[] }
+export interface Info { version: string; ocrkit: string; browser?: boolean; packages: PackageInfo[] }
 
 export type CellStatus = "ok" | "blank" | "repaired" | "inferred" | "unreadable" | "";
 export interface CellResult { raw: string; key?: string; status?: CellStatus; value?: number; note?: string }

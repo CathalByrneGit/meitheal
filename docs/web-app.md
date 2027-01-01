@@ -4,6 +4,8 @@
 
 `meitheal serve` runs a local web page for checking a return before delivering it: open a table (or a scan of one), see every number as read, repaired or inferred, edit it like a spreadsheet, and export only when no errors remain. It is the review step that `meitheal returns` implies, for people who will not use a command line.
 
+There is also a [browser version](browser-version.md) with nothing to install, for CSV files only.
+
 ---
 
 ## Run it
