@@ -2,7 +2,7 @@
 
 ← [Back to index](index.md)
 
-The [web app](web-app.md) as a plain web page, for people who cannot install software: **<https://cathalbyrnegit.github.io/meitheal/>**. Open it, drop in a CSV, fix what is flagged, and export. The Go code that `meitheal serve` runs is compiled to WebAssembly and runs inside the page, so the checks are the same.
+The [web app](web-app.md) as a plain web page, for people who cannot install software: **<https://cathalbyrnegit.github.io/meitheal/>**. Open it, drop in an Excel or CSV file, fix what is flagged, and export. The Go code that `meitheal serve` runs is compiled to WebAssembly and runs inside the page, so the checks are the same.
 
 ---
 
@@ -15,7 +15,7 @@ The [web app](web-app.md) as a plain web page, for people who cannot install sof
 | Built-in `planning-returns` package | yes | yes |
 | Your own package (`-pkg`) | no | yes |
 | Photos, scans and PDFs | no: ocrkit is a separate program | yes, with ocrkit |
-| Excel files (`.xlsx`) | no: save as CSV UTF-8 first | no |
+| Excel files (`.xlsx`) | yes | yes |
 
 The first visit downloads about 2.4 MB for the checker, and about 0.2 MB for the page. It needs a current browser with WebAssembly allowed. If the checker cannot start, the page says so and gives the reason.
 

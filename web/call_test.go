@@ -89,8 +89,8 @@ func TestBrowserReadRefusals(t *testing.T) {
 	if code, o := callRead(h, "scan.png", pngBytes()); code != 501 || !strings.Contains(o.Error, "browser version") {
 		t.Errorf("scan: %d %q", code, o.Error)
 	}
-	if code, o := callRead(h, "return.xlsx", []byte("PK\x03\x04")); code != 415 || !strings.Contains(o.Error, "Save As") {
-		t.Errorf("excel: %d %q", code, o.Error)
+	if code, o := callRead(h, "return.ods", []byte("PK\x03\x04")); code != 415 || !strings.Contains(o.Error, ".xlsx and .csv") {
+		t.Errorf("ods: %d %q", code, o.Error)
 	}
 }
 
@@ -102,5 +102,17 @@ func TestCallContainsPanics(t *testing.T) {
 	code, _, body := Call(h, "GET", "/", "", nil)
 	if code != 500 || !strings.Contains(string(body), `"error":"internal error: boom"`) {
 		t.Errorf("%d %s", code, body)
+	}
+}
+
+// An Excel file opens in the browser version as it does on the server.
+func TestBrowserReadExcel(t *testing.T) {
+	data, err := os.ReadFile("../testdata/planning_returns_2025.xlsx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, o := callRead(browserHandler(t), "r.xlsx", data)
+	if code != 200 || o.Kind != "xlsx" || len(o.Tables) != 1 || len(o.Tables[0].Rows) != 33 {
+		t.Errorf("%d %q %d tables", code, o.Error, len(o.Tables))
 	}
 }

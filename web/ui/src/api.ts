@@ -30,7 +30,7 @@ export interface PackageDetail {
   notChecked: { id: string; reason: string }[];
   entities: string[];
 }
-export interface ReadResponse { kind: "csv" | "ocr"; tables: { rows: string[][] }[]; note?: string }
+export interface ReadResponse { kind: "csv" | "xlsx" | "ocr"; tables: { name?: string; rows: string[][] }[]; note?: string }
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

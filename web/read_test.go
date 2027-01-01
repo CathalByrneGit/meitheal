@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -33,6 +34,7 @@ func upload(t *testing.T, h http.Handler, filename string, data []byte) *httptes
 type readOut struct {
 	Kind   string `json:"kind"`
 	Tables []struct {
+		Name string     `json:"name"`
 		Rows [][]string `json:"rows"`
 	} `json:"tables"`
 	Note  string `json:"note"`
@@ -212,4 +214,38 @@ func countLines(t *testing.T, path string) int {
 		t.Fatal(err)
 	}
 	return len(strings.Split(strings.TrimSpace(string(b)), "\n"))
+}
+
+// The same return as CSV and as Excel gives the same cells.
+func TestReadExcel(t *testing.T) {
+	h := testHandler(t, "")
+	c, _ := os.ReadFile("../testdata/planning_returns_2025.csv")
+	x, _ := os.ReadFile("../testdata/planning_returns_2025.xlsx")
+	want := decode(t, upload(t, h, "r.csv", c))
+	w := upload(t, h, "R.XLSX", x)
+	got := decode(t, w)
+	if w.Code != 200 || got.Kind != "xlsx" || len(got.Tables) != 1 || got.Tables[0].Name != "Returns 2025" || got.Note != "" {
+		t.Fatalf("%d %+v", w.Code, got.Error)
+	}
+	if !reflect.DeepEqual(got.Tables[0].Rows, want.Tables[0].Rows) {
+		t.Error("the Excel cells differ from the CSV cells")
+	}
+}
+
+func TestReadExcelRefusals(t *testing.T) {
+	for _, c := range []struct {
+		name, data string
+		code       int
+		says       string
+	}{
+		{"old.xls", "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1rest", 422, "password"},
+		{"locked.xlsx", "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1rest", 422, "password"},
+		{"renamed.xls", "a,b,c\n1,2,3\n", 415, "not an Excel workbook"},
+		{"cut.xlsx", "PK\x03\x04", 422, "damaged"},
+	} {
+		w := upload(t, testHandler(t, ""), c.name, []byte(c.data))
+		if e := decode(t, w).Error; w.Code != c.code || !strings.Contains(e, c.says) {
+			t.Errorf("%s: %d %q", c.name, w.Code, e)
+		}
+	}
 }

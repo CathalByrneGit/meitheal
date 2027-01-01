@@ -6,7 +6,6 @@ package main
 import (
 	"bufio"
 	"context"
-	"encoding/csv"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -35,7 +34,7 @@ const usage = `meitheal - open schema for Irish planning applications
   meitheal sample [-n 100] [-offset 0]            download raw NPAD records (JSONL)
   meitheal convert [-in file]             raw NPAD JSONL (stdin) -> canonical JSONL (stdout)
   meitheal validate [-in file]            validate canonical JSONL (stdin); exit 1 on errors
-  meitheal returns [-pkg dir] [-in t.csv] [-period 2025]   a return table (CSV from Excel, or from: ocrkit csv -what tables) -> JSONL;
+  meitheal returns [-pkg dir] [-in t.xlsx] [-sheet name] [-period 2025]   a return table (Excel .xlsx, or CSV, e.g. from: ocrkit csv -what tables) -> JSONL;
                                             issues on stderr; exit 1 on errors. Default package: planning-returns
   meitheal serve [-addr 127.0.0.1:8080] [-pkg dir]... [-ocrkit path]   local web app (loopback only)
   meitheal package check <dir>            validate a package directory (manifest, headings, entities, constraints)
@@ -191,7 +190,8 @@ func main() {
 
 	case "returns":
 		fs := flag.NewFlagSet("returns", flag.ExitOnError)
-		in := fs.String("in", "-", "table as CSV (default stdin)")
+		in := fs.String("in", "-", "table as Excel .xlsx or CSV (default stdin)")
+		sheet := fs.String("sheet", "", "worksheet to read, by name or number (default: the only one with a table)")
 		period := fs.String("period", "", "period to record, e.g. 2025")
 		dir := fs.String("pkg", "", "package directory (default: the built-in planning-returns package)")
 		fs.Parse(args)
@@ -204,15 +204,12 @@ func main() {
 			fail(err)
 		}
 		defer f.Close()
-		cr := csv.NewReader(f)
-		cr.FieldsPerRecord = -1
-		cr.LazyQuotes = true
-		rows, err := cr.ReadAll()
+		rows, notes, err := readTable(f, pkg, *sheet)
 		if err != nil {
 			fail(err)
 		}
-		if len(rows) > 0 && len(rows[0]) > 0 {
-			rows[0][0] = strings.TrimPrefix(rows[0][0], "\ufeff")
+		for _, n := range notes {
+			fmt.Fprintln(os.Stderr, "note: "+n)
 		}
 		res, err := returns.Parse(pkg, rows, returns.Options{Period: *period, Source: *in})
 		if err != nil {
