@@ -5,7 +5,6 @@ package web
 
 import (
 	"context"
-	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,8 +19,8 @@ import (
 	"github.com/CathalByrneGit/meitheal/pack"
 )
 
-//go:embed static
-var static embed.FS
+// defaultAddr is used when Config.Addr is empty.
+const defaultAddr = "127.0.0.1:8080"
 
 // Config describes one server.
 type Config struct {
@@ -29,6 +28,7 @@ type Config struct {
 	Packages []*pack.Package
 	OCRKit   string // path to the ocrkit binary, "" if none
 	Version  string
+	Browser  bool // running as WebAssembly inside a page (see Call): no processes, no temporary files
 }
 
 type server struct {
@@ -39,7 +39,7 @@ type server struct {
 // Handler returns the UI and API handler for cfg.
 func Handler(cfg Config) (http.Handler, error) {
 	if cfg.Addr == "" {
-		cfg.Addr = "127.0.0.1:8080"
+		cfg.Addr = defaultAddr
 	}
 	if len(cfg.Packages) == 0 {
 		return nil, errors.New("web: at least one package is required")
@@ -121,8 +121,9 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 	out := struct {
 		Version  string `json:"version"`
 		OCRKit   string `json:"ocrkit"`
+		Browser  bool   `json:"browser,omitempty"`
 		Packages []pkg  `json:"packages"`
-	}{Version: s.cfg.Version, OCRKit: s.cfg.OCRKit}
+	}{Version: s.cfg.Version, OCRKit: s.cfg.OCRKit, Browser: s.cfg.Browser}
 	for _, p := range s.cfg.Packages {
 		out.Packages = append(out.Packages, pkg{p.Name, p.Name, p.Version, p.Description})
 	}
@@ -154,7 +155,7 @@ func loopback(addr string) error {
 // Serve runs the server until ctx is cancelled or SIGINT/SIGTERM arrives.
 func Serve(ctx context.Context, cfg Config) error {
 	if cfg.Addr == "" {
-		cfg.Addr = "127.0.0.1:8080"
+		cfg.Addr = defaultAddr
 	}
 	if err := loopback(cfg.Addr); err != nil {
 		return err

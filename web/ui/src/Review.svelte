@@ -44,6 +44,14 @@
   const exportable = $derived(canExport(result) && resultStructure === structure);
   const accept = $derived(info?.ocrkit ? ".csv,.txt,.png,.jpg,.jpeg,.pdf,.tif,.tiff" : ".csv,.txt");
 
+  // What the empty screen says: it depends on what this copy of meitheal can read.
+  const intro = $derived(
+    !info ? "Starting…"
+    : info.browser ? "A CSV file. From Excel, use Save As and choose CSV UTF-8. The check runs inside this page and your file is not uploaded. Photos, scans and PDFs need the installed version of meitheal."
+    : info.ocrkit ? "A CSV, or a photo, scan or PDF of a table. Nothing leaves this computer."
+    : "A CSV. Photos, scans and PDFs need ocrkit, which was not found on this computer (start with -ocrkit /path/to/ocrkit). Nothing leaves this computer.",
+  );
+
   async function runCheck(req: CheckRequest, forStructure: number) {
     const mine = ++seq;
     try {
@@ -259,7 +267,7 @@
 
   {#if !rows}
     <div class="drop">
-      <EmptyState title="Drop a table here" description={info?.ocrkit ? "A CSV, or a photo, scan or PDF of a table. Nothing leaves this computer." : "A CSV. Photos, scans and PDFs need ocrkit, which was not found on this computer (start with -ocrkit /path/to/ocrkit). Nothing leaves this computer."} align="center">
+      <EmptyState title="Drop a table here" description={intro} align="center">
         {#snippet icon()}<Upload size={24} />{/snippet}
         <Button label="Choose a file…" tone="info" surface="solid" busy={reading} busyLabel="Reading…" onclick={() => fileInput.click()} />
       </EmptyState>

@@ -10,3 +10,6 @@
 
 web/ui/node_modules/
 /bin/
+
+# built browser version (make site)
+/site/
