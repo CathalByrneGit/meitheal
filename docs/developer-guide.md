@@ -65,9 +65,10 @@ npm test --prefix web/ui      # the UI's pure logic (vitest)
 | `npad` | The 1,350 real records in `testdata/npad_sample.jsonl` convert with 0 errors |
 | `pack` | Package loading and refusal reasons; entity resolution; Jaro-Winkler reference values; fuzzy accuracy on real headings |
 | `web` | Every API route; Host and Origin checks; the export 409; CSV quirks; ocrkit missing, failing, timing out and cleaned up (with a fake `ocrkit` script); the 64 MB limit |
+| `xlsx` | The real table reads the same from Excel as from CSV; dates, percentages, errors and uncalculated formulas never look like counts; damaged, encrypted and oversized files are refused; two fuzz tests |
 | `returns` | The real table parses with 0 errors; wrong sums are errors; repairs and inference are flagged; a non-planning package works with the same engine |
 
-Fixtures: `testdata/npad_sample.jsonl` (raw), `testdata/canonical_sample.jsonl` (converted), `testdata/planning_returns_2025.csv` (known-answer table). Regenerate the first two with `meitheal sample` at nine offsets and `meitheal convert`; do not edit them by hand.
+Fixtures: `testdata/npad_sample.jsonl` (raw), `testdata/canonical_sample.jsonl` (converted), `testdata/planning_returns_2025.csv` (known-answer table) and the same table as `.xlsx`. Regenerate the first two with `meitheal sample` at nine offsets and `meitheal convert`; do not edit them by hand.
 
 ## Writing a new package
 

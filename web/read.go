@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/CathalByrneGit/meitheal/xlsx"
 )
 
 const (
@@ -26,6 +28,7 @@ const (
 var ocrTimeout = 120 * time.Second
 
 type readTable struct {
+	Name string     `json:"name,omitempty"` // the worksheet, for an Excel file
 	Rows [][]string `json:"rows"`
 }
 
@@ -35,8 +38,8 @@ type readResponse struct {
 	Note   string      `json:"note,omitempty"`
 }
 
-// read turns an uploaded file into tables of raw cell text: a CSV is parsed, an
-// image or PDF is read through ocrkit. The file type is decided from the
+// read turns an uploaded file into tables of raw cell text: a CSV or an Excel
+// workbook is parsed (one table per visible sheet), an image or PDF is read through ocrkit. The file type is decided from the
 // extension and confirmed from the content; neither alone is trusted.
 func (s *server) read(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+(1<<20))
@@ -85,18 +88,44 @@ func (s *server) read(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusUnprocessableEntity, err.Error())
 			return
 		}
-		writeJSON(w, http.StatusOK, readResponse{Kind: "csv", Tables: []readTable{{rows}}})
+		writeJSON(w, http.StatusOK, readResponse{Kind: "csv", Tables: []readTable{{Rows: rows}}})
+	case ".xlsx", ".xlsm", ".xls":
+		if !xlsx.Is(data) && !xlsx.IsOld(data) {
+			fail(w, http.StatusUnsupportedMediaType, "the file content is not an Excel workbook: open it in Excel and save it as .xlsx")
+			return
+		}
+		wb, err := xlsx.Read(data)
+		if err != nil {
+			fail(w, http.StatusUnprocessableEntity, err.Error())
+			return
+		}
+		out := readResponse{Kind: "xlsx"}
+		var notes []string
+		for _, sh := range wb.Sheets {
+			out.Tables = append(out.Tables, readTable{sh.Name, sh.Rows})
+			for _, n := range sh.Notes {
+				if len(wb.Sheets) > 1 {
+					n = fmt.Sprintf("sheet %q %s", sh.Name, n)
+				}
+				notes = append(notes, n)
+			}
+		}
+		if len(wb.Hidden) > 0 {
+			notes = append(notes, "hidden sheets not read: "+strings.Join(wb.Hidden, ", "))
+		}
+		out.Note = strings.Join(notes, "; ")
+		writeJSON(w, http.StatusOK, out)
 	case ".png", ".jpg", ".jpeg", ".pdf", ".tif", ".tiff":
 		if !isScan(data) {
 			fail(w, http.StatusUnsupportedMediaType, "the file content is not an image or PDF")
 			return
 		}
 		if s.cfg.Browser {
-			fail(w, http.StatusNotImplemented, "photos, scans and PDFs cannot be read in the browser version: use a CSV file, or the installed version of meitheal with ocrkit")
+			fail(w, http.StatusNotImplemented, "photos, scans and PDFs cannot be read in the browser version: use an Excel (.xlsx) or CSV file, or the installed version of meitheal with ocrkit")
 			return
 		}
 		if s.cfg.OCRKit == "" {
-			fail(w, http.StatusNotImplemented, "ocrkit was not found on PATH; use a CSV, or start with -ocrkit")
+			fail(w, http.StatusNotImplemented, "ocrkit was not found on PATH; use an Excel (.xlsx) or CSV file, or start with -ocrkit")
 			return
 		}
 		tables, err := runOCR(r.Context(), s.cfg.OCRKit, data, ext)
@@ -106,15 +135,15 @@ func (s *server) read(w http.ResponseWriter, r *http.Request) {
 		}
 		out := readResponse{Kind: "ocr", Note: fmt.Sprintf("read %d table(s) with ocrkit (%s)", len(tables), ocrModel)}
 		for _, t := range tables {
-			out.Tables = append(out.Tables, readTable{t})
+			out.Tables = append(out.Tables, readTable{Rows: t})
 		}
 		writeJSON(w, http.StatusOK, out)
 	default:
 		if s.cfg.Browser {
-			fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": the browser version reads .csv files. In Excel, use Save As and choose CSV UTF-8")
+			fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": the browser version reads .xlsx and .csv files")
 			return
 		}
-		fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": use .csv, or an image or PDF")
+		fail(w, http.StatusUnsupportedMediaType, "unsupported file type "+strconv.Quote(ext)+": use .xlsx or .csv, or an image or PDF")
 	}
 }
 

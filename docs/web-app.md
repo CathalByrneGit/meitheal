@@ -4,7 +4,7 @@
 
 `meitheal serve` runs a local web page for checking a return before delivering it: open a table (or a scan of one), see every number as read, repaired or inferred, edit it like a spreadsheet, and export only when no errors remain. It is the review step that `meitheal returns` implies, for people who will not use a command line.
 
-There is also a [browser version](browser-version.md) with nothing to install, for CSV files only.
+There is also a [browser version](browser-version.md) with nothing to install, for Excel and CSV files only.
 
 ---
 
@@ -53,6 +53,20 @@ A state is always shown with a glyph as well as a colour.
 | repaired | ↻ | Look-alike characters read as digits (`46o` is 460) | yes, warning |
 | inferred | ∑ | Unreadable, recovered from a total | yes, warning |
 | unreadable | ✕ | Text that is not a number and could not be recovered | yes, error |
+
+### Excel files
+
+Each visible sheet with something in it gets its own button, and the first one with a recognisable header opens. Edits to one sheet are kept while you look at another. Cells are read as follows, so that nothing which is not a count is read as one:
+
+| In the sheet | Read as |
+|---|---|
+| Number | Its digits, whatever the number format shows. Excel's 15 digits are kept, so a sum stored as `158.99999999999997` is 159 |
+| Formula | The result Excel last saved. With no saved result, the formula's text, which is flagged as unreadable |
+| Date, time or percentage | `2025-01-05`, `12:00:00`, `50%`, which are flagged as unreadable in a count column |
+| Error such as `#REF!` | The error's name, flagged as unreadable |
+| Merged cells | The value is in the first cell of the group; the others are blank |
+| Hidden rows and columns | Read like the rest, with a note |
+| Hidden sheets | Not read, with a note |
 
 ### Editing the table
 
@@ -140,7 +154,8 @@ The server is reachable only from the same computer, and refuses requests that c
 
 ## Limits
 
-- CSV and ocrkit-read images or PDFs only. No Excel files.
+- Excel (`.xlsx`, `.xlsm`), CSV, and ocrkit-read images or PDFs only. Older `.xls`, binary `.xlsb` and password-protected workbooks are refused: save them as `.xlsx` without a password.
+- *Export CSV* and *Download as edited* write CSV, not Excel.
 - One table at a time; tables split across pages and multi-level headers are not supported.
 - Packages are loaded at start (`-pkg`), not edited in the browser.
 - A confirmed heading, and every edit, last until you open another file. Nothing is saved on the server: use *Download as edited* to keep your work.

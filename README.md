@@ -2,7 +2,7 @@
 
 *Meitheal* (Irish): neighbours pooling their labour to get a job done.
 
-A tool for data providers and receivers to get statistical returns right together. Give it a table, whether from Excel, a PDF or a scan, and a **package** (a few JSON files describing the return), and it maps the columns, reads and repairs the numbers, checks the rules, and flags everything a person should look at before delivery. One static Go binary, no third-party dependencies.
+A tool for data providers and receivers to get statistical returns right together. Give it a table, whether an Excel file, a CSV, a PDF or a scan, and a **package** (a few JSON files describing the return), and it maps the columns, reads and repairs the numbers, checks the rules, and flags everything a person should look at before delivery. One static Go binary, no third-party dependencies.
 
 **Irish planning is the first package**, and it is covered in detail in [docs/irish-planning.md](docs/irish-planning.md): the national planning database, the vocabulary drift across the 31 authorities, and the Department's planning-applications return.
 
@@ -21,7 +21,7 @@ Nothing is changed silently. Rules come from real, known-good data, and checks t
 
 ## Try it in a browser
 
-**<https://cathalbyrnegit.github.io/meitheal/>**: open the page, drop in a CSV, and get it checked. Nothing is installed and the file is not uploaded; the same Go code runs inside the page as WebAssembly. It reads CSV only (no scans or PDFs, and no Excel files: save those as CSV). See [docs/browser-version.md](docs/browser-version.md).
+**<https://cathalbyrnegit.github.io/meitheal/>**: open the page, drop in an Excel or CSV file, and get it checked. Nothing is installed and the file is not uploaded; the same Go code runs inside the page as WebAssembly. It reads Excel (`.xlsx`) and CSV files, but not scans or PDFs. See [docs/browser-version.md](docs/browser-version.md).
 
 ## Use
 
@@ -29,6 +29,7 @@ Nothing is changed silently. Rules come from real, known-good data, and checks t
     ./meitheal serve                                              # the web app on http://127.0.0.1:8080
     ./meitheal package show                                      # what the built-in package checks, and what it does not
     ./meitheal returns -in table.csv -period 2025 > out.jsonl     # a return table -> checked records
+    ./meitheal returns -in return.xlsx -sheet "2025"              # Excel works too; -sheet if several have a table
     ./meitheal returns -pkg ./my-package -in table.csv            # any package
     ./meitheal package check ./my-package                         # validate your own package
     ocrkit csv -what tables -model pleias-document scan.png | ./meitheal returns -period 2025
@@ -51,6 +52,7 @@ A package is three JSON files: `manifest.json` (measures, constraints, fuzzy set
 | Path | Role |
 |---|---|
 | `pack/`, `packages/` | Package loader and validator; `packages/planning-returns` is the built-in example |
+| `xlsx/` | Reads Excel workbooks with the standard library |
 | `returns/` | The table engine, generic over a package |
 | `vocab/` | Controlled vocabularies: canonical codes and ordered rules mapping raw labels |
 | `model/`, `npad/`, `drift/` | Irish planning: canonical `Application`, NPAD client, drift analysis |

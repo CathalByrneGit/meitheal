@@ -18,7 +18,7 @@ What goes in and comes out of `meitheal`: commands, record shapes, exit codes an
 | `sample [-n 100] [-offset 0]` | NPAD | Raw NPAD JSONL on stdout | network error |
 | `convert [-in file]` | Raw JSONL (stdin) | Canonical JSONL | |
 | `validate [-in file]` | Canonical JSONL (stdin) | Issues | any `error` |
-| `returns [-pkg dir] [-in t.csv] [-period 2025]` | CSV table (stdin by default) | `Record` JSONL on stdout, issues on stderr | any `error` |
+| `returns [-pkg dir] [-in t.xlsx] [-sheet name] [-period 2025]` | Excel (`.xlsx`) or CSV table (stdin by default), told apart by content. `-sheet` takes a name, or a number counted over the visible sheets that are not empty; it is required when more than one sheet has a table | `Record` JSONL on stdout, issues on stderr | any `error` |
 | `serve [-addr 127.0.0.1:8080] [-pkg dir]... [-ocrkit path]` | Packages, and uploads in the browser | A local web page and JSON API | the address is not loopback, or a package is invalid |
 | `package check <dir>` | A package directory | `ok: name version: N columns, N entities, N constraints` | invalid package |
 | `package show [dir]` | Default: built-in package | Columns, constraints, `notChecked` | invalid package |
@@ -32,11 +32,11 @@ Served by `meitheal serve` on loopback. All bodies are JSON except uploads and e
 |---|---|---|
 | `GET /api/info` | | `{version, ocrkit, packages:[{id,name,version,description}]}`; `ocrkit` is the binary's path, or empty |
 | `GET /api/packages/{id}` | | `{id,name,version,description,columns,codes:[{code,description}],constraints,notChecked,entities}` |
-| `POST /api/read` | multipart field `file` | `{kind:"csv"\|"ocr", tables:[{rows}], note}` |
+| `POST /api/read` | multipart field `file` | `{kind:"csv"\|"xlsx"\|"ocr", tables:[{name, rows}], note}`; `name` is the worksheet, for Excel only |
 | `POST /api/check` | `{package, rows, period, pin}` | `{header, headings, rows, records, issues, errors, warnings}` |
 | `POST /api/export` | as check, plus `format` (`jsonl` or `csv`) | the file with `Content-Disposition`; **409** while errors remain |
 
-`pin` maps a header column index (as a string) to a column code: `{"1": "dwellings"}`. Status codes: 400 bad request, 403 wrong Host or Origin, 404 unknown package, 413 too large, 415 unsupported file type, 422 no header row, a bad pin, an empty file or no table in a scan, 501 no ocrkit, 502 ocrkit failed, 504 ocrkit timed out.
+`pin` maps a header column index (as a string) to a column code: `{"1": "dwellings"}`. Status codes: 400 bad request, 403 wrong Host or Origin, 404 unknown package, 413 too large, 415 unsupported file type, 422 no header row, a bad pin, an empty file, an Excel file that cannot be read, or no table in a scan, 501 no ocrkit, 502 ocrkit failed, 504 ocrkit timed out.
 
 Each entry of `rows` in a check response has `index` (the row in the input), `label`, `entity`, `recognised`, and one `cells` entry per column: `{raw, key, status, value, note}`, with `status` one of `ok`, `blank`, `repaired`, `inferred`, `unreadable`. Each heading has `{index, raw, code, key, mapped, fuzzy, pinned, score}`.
 

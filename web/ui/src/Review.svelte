@@ -24,7 +24,9 @@
   let message = $state("");
   let note = $state("");
   let fileName = $state("");
-  let tables = $state.raw<string[][][]>([]);
+  let tables = $state.raw<{ name?: string; rows: string[][] }[]>([]);
+  // Edits made to the other tables of this file, kept while another is shown.
+  let kept: Record<number, History> = {};
   let tableIndex = $state(0);
   let reading = $state(false);
   let selected = $state<{ row: number; col: number } | null>(null);
@@ -36,20 +38,21 @@
 
   const rows = $derived(loaded ? hist.present.rows : null);
   const pins = $derived(hist.present.pins);
-  const dirty = $derived(hist.past.length > 0);
+  let keptDirty = $state(false);
+  const dirty = $derived(hist.past.length > 0 || keptDirty);
   const model = $derived(gridModel(rows ?? [], result, resultStructure === structure));
   const width = $derived(Math.max(model.headers.length, ...model.rows.map((r) => r.cells.length), 0));
   const cell = $derived(selected ? model.rows[selected.row]?.cells[selected.col] : undefined);
   const request = (): CheckRequest => ({ package: packageId, rows: rows ?? [], period, pin: pins });
   const exportable = $derived(canExport(result) && resultStructure === structure);
-  const accept = $derived(info?.ocrkit ? ".csv,.txt,.png,.jpg,.jpeg,.pdf,.tif,.tiff" : ".csv,.txt");
+  const accept = $derived(info?.ocrkit ? ".xlsx,.xlsm,.csv,.txt,.png,.jpg,.jpeg,.pdf,.tif,.tiff" : ".xlsx,.xlsm,.csv,.txt");
 
   // What the empty screen says: it depends on what this copy of meitheal can read.
   const intro = $derived(
     !info ? "Starting…"
-    : info.browser ? "A CSV file. From Excel, use Save As and choose CSV UTF-8. The check runs inside this page and your file is not uploaded. Photos, scans and PDFs need the installed version of meitheal."
-    : info.ocrkit ? "A CSV, or a photo, scan or PDF of a table. Nothing leaves this computer."
-    : "A CSV. Photos, scans and PDFs need ocrkit, which was not found on this computer (start with -ocrkit /path/to/ocrkit). Nothing leaves this computer.",
+    : info.browser ? "An Excel (.xlsx) or CSV file. The check runs inside this page and your file is not uploaded. Photos, scans and PDFs need the installed version of meitheal."
+    : info.ocrkit ? "An Excel (.xlsx) or CSV file, or a photo, scan or PDF of a table. Nothing leaves this computer."
+    : "An Excel (.xlsx) or CSV file. Photos, scans and PDFs need ocrkit, which was not found on this computer (start with -ocrkit /path/to/ocrkit). Nothing leaves this computer.",
   );
 
   async function runCheck(req: CheckRequest, forStructure: number) {
@@ -86,7 +89,10 @@
           break;
         } catch { /* try the next table */ }
       }
-      tables = res.tables.map((t) => t.rows);
+      tables = res.tables;
+      kept = {};
+      keptDirty = false;
+      loaded = false;
       showTable(first);
       fileName = file.name;
       note = res.note ?? "";
@@ -98,8 +104,13 @@
   }
 
   function showTable(i: number) {
+    if (loaded) {
+      if (i === tableIndex) return;
+      kept[tableIndex] = hist;
+    }
     tableIndex = i;
-    hist = startHistory({ rows: tables[i], pins: {} });
+    hist = kept[i] ?? startHistory({ rows: tables[i].rows, pins: {} });
+    keptDirty = Object.entries(kept).some(([k, h]) => +k !== i && h.past.length > 0);
     loaded = true;
     result = null;
     structure++;
@@ -239,9 +250,9 @@
     {#if fileName}<span class="muted">{fileName}</span>{/if}
     {#if note}<span class="muted">· {note}</span>{/if}
     {#if tables.length > 1}
-      <span class="tables" role="group" aria-label="Tables found in the scan">
-        {#each tables as _, i}
-          <Button label="Table {i + 1}" size="sm" surface={i === tableIndex ? "solid" : "outline"} tone="info" onclick={() => showTable(i)} />
+      <span class="tables" role="group" aria-label="Tables in this file">
+        {#each tables as t, i}
+          <Button label={t.name || `Table ${i + 1}`} size="sm" surface={i === tableIndex ? "solid" : "outline"} tone="info" onclick={() => showTable(i)} />
         {/each}
       </span>
     {/if}
@@ -309,7 +320,7 @@
 <style>
   .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
   .spacer { flex: 1; }
-  .tables, .history { display: inline-flex; gap: 4px; }
+  .tables, .history { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .alert { margin-bottom: 10px; }
   .drop { border: 2px dashed var(--border-default); border-radius: var(--radius-md, 8px); padding: 48px 16px; margin-top: 8px; }
   .dragging .drop, .dragging .gridcol { outline: 2px dashed var(--accent-blue); outline-offset: 4px; background: color-mix(in srgb, var(--accent-blue) 6%, transparent); }
